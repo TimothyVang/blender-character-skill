@@ -40,16 +40,28 @@ python scripts/course_grab.py URL [--silent] [--floor 30] [--scene 0.08] [--out 
   the captions fail (429), download video and info without subtitles, then make the captions yourself:
   `python scripts/transcribe.py <out>/<id>` (Whisper, GPU if present) writes `<id>.en.vtt`. Run `course_grab.py`
   again; it skips what is already there.
+- **`Failed to resolve 'www.youtube.com'` (getaddrinfo) while `nslookup <host> 1.1.1.1` answers:** the local DNS
+  server is refusing A queries. That is not a block by YouTube. Without admin rights, point Python at a public
+  resolver for the run: put a `sitecustomize.py` that falls back to `nslookup -type=A <host> 1.1.1.1` when
+  `socket.getaddrinfo` fails into a scratch folder, and set `PYTHONPATH` to that folder. `yt-dlp.exe` from pip runs
+  Python, so the grabber works unchanged. This is how `NO7a5AUef7U` was downloaded.
 
 ## 3. Clips and study sheets
 
 ```
 python scripts/make_clips.py <out>/<id> [--silent] [--min 8 --max 30]     # 8-30 s clips + clips/manifest.jsonl
-python scripts/clip_sheets.py <out>/<id> [--silent]                       # 2x2 full-resolution frames per clip
+python scripts/clip_sheets.py <out>/<id> [--silent] [--min 8 --max 30]    # 2x2 full-resolution frames per clip
 ```
 
+- **Narrated video, studied a minute at a time:** `make_clips.py` and `clip_sheets.py` with `--min 30 --max 60`
+  give clips of at most one minute that still start on a spoken line (`NO7a5AUef7U`: 27.5 min -> 44 sheets). Fast
+  topology steps fall between the four sampled frames, so pull extra frames at each narrated operation with
+  `ffmpeg -ss HH:MM:SS -i <id>.mp4 -frames:v 1` and crop the statistics overlay to read vertex and face counts.
 - **Narrated:** each clip starts where a spoken line starts and never crosses a chapter.
 - **`--silent`:** each chapter is cut into equal clips of at most `--max` s.
+  For a multi-hour 6× timelapse (e.g. `duXdjShJlD4`, 14.5 h -> 898 sheets), run `clip_sheets.py --silent --max 60`
+  straight on the downloaded video without `make_clips.py`: it plans one ~1-minute sequence sheet per minute directly
+  from `<id>.info.json` without cutting 898 intermediate `.mp4` clips.
 - **A sheet** is four 960x540 frames from the 1080p source, each stamped with its time, with the clip's narration
   underneath. You read sheets, not video.
 - **For a Short:** clips of `--min 4 --max 10`. Tiling the 2 s frames into grids is quicker to read than sheets.

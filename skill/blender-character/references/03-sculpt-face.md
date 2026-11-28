@@ -569,6 +569,12 @@ Reader: run the exit check: `outline_match` at `0.98` for real reference views o
   - **They chain.** The drawn-eye carve first relaxes the eye zone so no earlier socket survives, so an
     `almond_eye` block can come first. Swap in the drawn carve once proportions are fixed and the job is 1:1.
 
+  - **Separate low-poly Subdivision + Crease cages (`lash_cage`, `anime-vrm-route.md#1-blockout-and-sculpt-stages-02-to-04`):**
+    Wulong shapes a Round Cube head with `grab` (0.4), extracts curved sclera patches with `Mask Extract`
+    `[WL 0:00:52]`, and models upper/lower lash spikes, brows, and a 16-vert iris ring in Edit Mode as separate
+    `Mirror (Mirror Object = head) + Subdivision 1/2` cages with `Edge/Vertex Crease = 1.00` `[WL 0:03:50-0:12:47]`.
+    Use this when the character needs crisp 3D anime lash blades that close cleanly with ARKit `eyeBlink*` shape keys.
+
 ## Exit check
 
 1. `mesh_report(object="BLK_head")`: `loose_parts` 1, `boundary_edges` 0, `non_manifold_edges` 0, `symmetry_error`

@@ -9,6 +9,11 @@ upper leg, lower leg, foot, shoulder, upper arm, lower arm, hand), standing in a
 and outline of the concept and no detail. Neighbouring parts overlap and flow into each other. No clothes, hair,
 face features or fingers yet.
 
+**Body cage alternative.** For a body that will be rigged, the torso and limbs can come from one mirrored cage
+instead of separate parts: `body-cage-topology.md` (2AM). It works for any body type, from its own ring table. Build
+it, shape it with Grab under a live Subdivision against the references, and measure it the same way. The head,
+hands and feet stay separate parts as below. Its loops then carry through to stage 06.
+
 ## Starting state
 
 - Stage 01 is finished: the ratio list exists, and `REF_<VIEW>` empties are in the scene at one shared `height`
@@ -599,6 +604,12 @@ clothes or hair still to be built; any unexplained row in 6. A bare blockout mea
 reference will not reach 0.98. Report such a view as "failed at 0.98, iou N; body proportions accepted; the
 remaining difference is hair and clothes". Never report it as passed. If the reference shows the bare body in the
 neutral pose, the gap to 0.98 is a proportion error: fix it now, while the parts are still simple.
+
+
+> **Anime / VRM avatar route (`anime-vrm-route.md#1-blockout-and-sculpt-stages-02-to-04`):** build head, torso, limbs
+> and breasts from all-quad **Round Cubes** (`round_cube`, `Corners` / `Arc 8`, zero polar pinching `[WL 0:13:17]`),
+> mirror off-centre parts with `Mirror Object = head`, and build fingers as 4-vertex `Skin + Subdivision` chains
+> `[WL 0:16:16]`. Keep the head a separate object from the body.
 
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 

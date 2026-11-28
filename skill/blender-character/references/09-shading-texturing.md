@@ -637,6 +637,14 @@ instead of building steps 2 to 8:
 Projected paint never excuses the geometry: `visual_match` scores the untextured clay separately, so terraces and
 flat slabs still fail under a perfect texture.
 
+
+> **Anime / VRM avatar route (`anime-vrm-route.md#6-hand-painted-cel-textures-mask-per-role-layers--2d-round-trip-stage-09`):**
+> set EEVEE `View Transform = Standard, Look = None` `[WL 4:52:12]` and stack one flat `Solid Color` (`Mix` or
+> `Multiply`) + black 2048 `Image` mask per lighting role (`MainShadow`, `SecondShadow`, `BlueTint`, `HiLight`,
+> `RimLight`, `AO` — `build_mask_layer_material`, pure-node equivalent of Ucupaint `[WL 4:57:37, 10:16:51]`). Paint
+> crisp strand/trim lines along Gridified UV strips, gradients with soft falloff, and tapered flame/claw glints with
+> `Smear` (`0.6`), and generate repeating lace/zipper masks at 2048 px over the UV layout `[WL 6:50:39, 8:57:21]`.
+
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 
 Second source: Nhij Quang, [Blender 3D Quick Modeling Character For Game - Girl#01](https://www.youtube.com/watch?v=mlnR-Eyazh0), Blender 4.2.1 LTS, 1 h 15 min, no narration (music only). Everything here was read off the screen: the key-cast overlay, redo panels, modifier panels and status-bar counts, from 157 study sheets; labels are in `annotations/mlnR-Eyazh0/`. Times marked `NQ` point into that video, not the main course. Use this route instead of the sculpt route when the job is a low-poly game character (box/poly modelled, hand-painted, Mixamo-rigged); see "Two routes" in `SKILL.md`. Values that could not be read are listed as not visible, never guessed. Python blocks marked `# not run in Blender` were not executed.
@@ -777,8 +785,9 @@ The artist's habit of colouring by UV placement also works from Python: paint a 
   freshly on the surface has no scripted route.
 - **Add-ons.** Node Wrangler: bundled, free; preview and setup shortcuts only, not needed from Python. Poly Haven
   add-on: paid, but the textures are free CC0 downloads from the site, so the built-in route is to download a set,
-  `bpy.data.images.load` it, and pass it to `build_cloth(pbr=...)`. BlenderKit (free tier) and Ucupaint (free,
-  layered painting) are named but not used.
+  `bpy.data.images.load` it, and pass it to `build_cloth(pbr=...)`. BlenderKit (free tier) is named in the main course
+  but not used; Ucupaint's layered Solid-Color + 2048 black-mask workflow is covered with a pure-node equivalent in
+  `anime-vrm-route.md` (`build_mask_layer_material`, `flatten_mask_layers_to_image`).
 - The shirt fabric asset is shown as `terienka`; `brown_leather` is tested before the skirt. Exact final asset
   choices for all other pieces are not established by the sampled frames.
 - Values not established as final include the HSV shifts, cornea size, iris noise scale, and third edge-tint stop.

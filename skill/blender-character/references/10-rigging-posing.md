@@ -903,6 +903,15 @@ My notes, not from the course; a later pass will work these out.
 - Hair: curves and Geometry Nodes hair do not export as is; needs hair cards or a groom export.
 - Root: Rigify's `root` control is not a deform bone; Unreal expects a root joint at the origin.
 
+
+> **Anime / VRM avatar route (`anime-vrm-route.md#7-vrm-humanoid-rig-4-bone-weights-and-secondary-chains-stage-10`):**
+> when exporting to VRM / Unity / Unreal instead of animating inside Blender with Rigify, build a single deform-only
+> humanoid hierarchy (`vrm_humanoid_armature`: `root -> hips -> spine -> chest -> neck -> head`, `breast.L/R`, limbs +
+> 3-phalange fingers `[WL 13:03:52]`), cap skinning at `<= 4` influences per vertex (`limit_and_normalize_weights`
+> `[WL 13:08:26]`), paint while rotating each joint in Local Z/X, transfer complex lace/cape weights from a smooth
+> `cloak_dummy` proxy `[WL 13:32:12]`, and add dedicated `Skirt` (`skirt_<col>_<row>`) and `Hair` bone collections
+> (`add_secondary_chain` `[WL 13:39:24, 13:49:21]`).
+
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 
 Second source: Nhij Quang, [Blender 3D Quick Modeling Character For Game - Girl#01](https://www.youtube.com/watch?v=mlnR-Eyazh0), Blender 4.2.1 LTS, 1 h 15 min, no narration (music only). Everything here was read off the screen: the key-cast overlay, redo panels, modifier panels and status-bar counts, from 157 study sheets; labels are in `annotations/mlnR-Eyazh0/`. Times marked `NQ` point into that video, not the main course. Use this route instead of the sculpt route when the job is a low-poly game character (box/poly modelled, hand-painted, Mixamo-rigged); see "Two routes" in `SKILL.md`. Values that could not be read are listed as not visible, never guessed. Python blocks marked `# not run in Blender` were not executed.

@@ -441,6 +441,11 @@ The course says voxel size depends on scene scale and to go higher or lower as n
   - Muscles are round bulges separated by creases.
   - Hands start as a box palm and box fingers, posed by rotating finger groups about the knuckles. Deep finger
     separations and light knuckle wrinkles go in last.
+- Anime / VRM avatars (`anime-vrm-route.md#1-blockout-and-sculpt-stages-02-to-04`, Wulong):
+  - Join torso/limb Round Cubes and `Skin`-modifier hands into one voxel-remeshed body (`Roundcube.001`) while keeping
+    the head separate `[WL 0:18:00-0:21:58]`; fuse breasts from a separate mirrored Round Cube `[WL 0:20:29]`.
+  - Carve clavicles/sternum with `Draw Sharp` (0.5), spine/navel/linea alba with `Crease Polish` (0.32), and swell
+    thigh flesh just above tight garter or sock bands with `inflate` (0.5) `[WL 1:19:45]`.
 - General: build digits as skinned edges with linked data, shape and remesh parts alone, join in groups from
   coarse to fine, blend each seam with build-up then smooth, crease last and lightly, check the outline often.
 - Specific to the course character (slim stylised woman, bare skin): narrow waist, strong S-curve, V-shaped

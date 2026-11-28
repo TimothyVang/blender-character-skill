@@ -12,6 +12,10 @@ faces nobody sees, small faces hidden under the belt and collar, picked in X-ray
 1,705 to 1,622 faces [NQ 00:53:14 to 00:54:51], read from the status bar; the delete itself is not shown, only the
 falling count.
 
+When the body started as the cage in `body-cage-topology.md`, the body already has its final loops after that
+file's stage 4. Shrinkwrap that mesh (`Nearest Surface Point`) onto the detailed body sculpt instead of retopologizing
+the body again, and keep its loop layout for the clothes below.
+
 ## Goal
 
 Every part of the character exists a second time as a light, all-quad mesh whose edge loops follow the way the part
@@ -810,6 +814,7 @@ time on the course clock).
 | Duplicate the body low-poly, delete, snap to the cloth | fitted clothes | Yes. It is the course's own method. |
 | `bpy.ops.object.quadriflow_remesh` | props, rigid accessories, hair blocks, a first look at density | No. All quads, but poles land anywhere and nothing circles the eyes, mouth or joints. Do not rig a face or a limb made this way. |
 | Subdivide and shrinkwrap a primitive (cube, UV sphere) | eyeball-like and helmet-like shapes | Only for parts that do not bend. |
+| Coarse cage under `Mirror -> Subdivision 1/2 -> Shrinkwrap`, applied at Subdiv 1 + costume loops in body (`anime-vrm-route.md#4-retopology-stage-06`) | anime / VRM heads (~2k verts) and bodies with stockings or lingerie (`[WL 2:07:46-3:03:10]`) | Yes. Fast (~270 cage verts before bake), and building stocking-top / underwear-V loops straight into the body eliminates thin-shell clipping. |
 
 ```python
 # [quadriflow] verified in 4.5.16 background
