@@ -315,15 +315,19 @@ height. Shape them further against your references with `sculpt_strokes` (`grab`
 - **Contours:** add one loop per contour and shape it. Then relax each isolated section horizontally and vertically,
   and flatten the straight sections of the limbs.
 - **Large late changes:** proportional editing, Linear and Connected, not Grab from one view.
+- **Existing body:** when the character already has a body, sculpt or blockout, measure the ring table, the arm
+  angle and the limb profiles off it (see "Fitting the cage to an existing character"), and report every
+  interpolated height. The default tables are for a new character only.
 
 ## Helpers
 
 Pure `bpy` / `bmesh` / `numpy`, no add-ons (LoopTools and Auto Mirror are extensions in Blender 4.2 and later; do
 not depend on them). Paste block 1 into the same `exec_python` call as block 2 or 3: they use `extrude_rings`,
-`circle_loop` and `open_loops`. `scripts/body_cage_check.py` runs all three verbatim in headless Blender.
+`circle_loop`, `world_mesh`, `section`, `own_contour` and `open_loops`. `scripts/body_cage_check.py` runs all three
+verbatim in headless Blender. The measuring helpers were also run live on a real character (end of this file).
 
 ```python
-# verified in 4.5.16 background: body cage (female and male tables), Mirror + Subdivision unapplied [2AM 01:59-13:19]
+# verified in 4.5.16 background and live: body cage (female, male or measured tables) + measuring helpers [2AM 01:59-13:19]
 import bpy, bmesh, math
 import numpy as np
 from mathutils import Matrix, Vector
@@ -407,18 +411,111 @@ RINGS_MALE = [  # narrower pelvis, thicker waist, broad chest and shoulders; sha
 ]
 
 
-def body_cage(name="Body", H=1.7, rings=RINGS_FEMALE, breasts=True, neck_r=.031):
+RING_SPAN = (0.0, 0.175, 0.333, 0.508, 0.667, 0.807, 0.912, 1.0)  # where the 8 rows sit between hip and top ring
+
+
+def ring_heights(hip_z, top_z):
+    """The 8 ring heights (fractions of H) for a body whose hip ring is at hip_z and top (upper chest) ring at
+    top_z: hip_z ~ crotch + 0.06, top_z ~ shoulder top - 0.02. Spaced like the female table."""
+    return [hip_z + (top_z - hip_z) * f for f in RING_SPAN]
+
+
+def world_mesh(objects):
+    """Evaluated vertices (world space, modifiers included) and edges of the objects, as numpy arrays (V, E)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    vs, es, n = [], [], 0
+    for o in objects:
+        e = o.evaluated_get(dg)
+        me = e.to_mesh()
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get("co", co)
+        ed = np.empty(len(me.edges) * 2, np.int64)
+        me.edges.foreach_get("vertices", ed)
+        mw = np.array(o.matrix_world)
+        vs.append(co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3])
+        es.append(ed.reshape(-1, 2) + n)
+        n += len(me.vertices)
+        e.to_mesh_clear()
+    return np.vstack(vs), np.vstack(es)
+
+
+def world_points(objects):
+    """Every evaluated vertex of the objects in world space, as an (n, 3) array."""
+    return world_mesh(objects)[0]
+
+
+def section(V, E, point, normal):
+    """Exact cross-section: where every edge crosses the plane, plus vertices lying on it. Slicing vertices in a
+    thin band misses rows on a retopologized mesh (its loops are centimetres apart); edges always cross."""
+    s = (V - np.asarray(point, float)) @ np.asarray(normal, float)
+    a, b = s[E[:, 0]], s[E[:, 1]]
+    k = (a * b) < 0
+    t = a[k] / (a[k] - b[k])
+    return np.vstack([V[E[k, 0]] + (V[E[k, 1]] - V[E[k, 0]]) * t[:, None], V[np.abs(s) < 1e-9]])
+
+
+def own_contour(pts, start, link):
+    """The points of a cross-section connected to pts[start] through neighbours closer than `link` (metres), or
+    1.5 x the section's typical point spacing on a low-poly mesh: one part's outline, not the arm or leg beside it."""
+    dd = np.linalg.norm(pts[:, None] - pts[None], axis=2)
+    np.fill_diagonal(dd, np.inf)
+    reach = max(link, 1.5 * float(np.median(dd.min(1))))
+    keep = np.zeros(len(pts), bool)
+    keep[start] = True
+    front = keep.copy()
+    while front.any():
+        near = dd[:, front].min(1) < reach
+        front = near & ~keep
+        keep |= near
+    return pts[keep]
+
+
+def ring_table_from_mesh(objects, H, zs, gap=0.012):
+    """Measure a ring table off an existing body: a blockout, an old sculpt, a scan, a base mesh. At each height,
+    the half width (largest |x|) and the front and back depth (from y = 0) of the torso's cross-section. Leave hair
+    and cloth out of `objects`. Arms hanging beside the torso in the same mesh are left out when a gap wider than
+    `gap` (fraction of H) separates them. Bodies under clothes are often culled: a height whose section is missing
+    or does not cross the centre line in front and behind is filled in from the measured rings above and below.
+    Returns (rows, filled_zs)."""
+    V, E = world_mesh(objects)
+    got = {}
+    for z in zs:
+        s = section(V, E, (0, 0, z * H), (0, 0, 1))
+        if len(s) >= 8:
+            s = own_contour(s, int(np.argmin(np.abs(s[:, 0]))), gap * H)
+            near = s[np.abs(s[:, 0]) < 0.02 * H]  # the centre line must be crossed in front and behind
+            if len(near) >= 2 and np.ptp(near[:, 1]) > 0.03 * H:
+                got[z] = (float(np.abs(s[:, 0]).max()) / H, float(-s[:, 1].min()) / H, float(s[:, 1].max()) / H)
+    if len(got) < 2:
+        raise ValueError("fewer than two closed torso sections: list the parts that cover the torso")
+    known = sorted(got)
+    rows = [(z, *[float(np.interp(z, known, [got[k][i] for k in known])) for i in range(3)]) for z in zs]
+    return rows, [z for z in zs if z not in got]
+
+
+def body_cage(name="Body", H=1.7, rings=RINGS_FEMALE, breasts=True, neck_r=.031, neck_top=None, arm_deg=45.0,
+              arm_root=None, arm_r=.028, thigh_r=.052, crotch_y=None, neck_y=None):
     """2AM's low-poly half body [2AM 01:59-13:19] for any character: pelvis with a 3-quad crotch gusset and one
     triangle, 7-vert torso half rings (`rings`, 8 rows, fractions of H), 5-vert neck ring from the two-quad shoulder
-    fill, shoulder socket opened by deleting one vertex (8-vert loop), 45-degree A-pose shoulder cap with a 6-vert
-    arm ring, optional breast (deleted vertex, radial cap), 8-vert thigh ring.
-    Mirror (X, Clipping, Merge 0.001 m) + Subdivision (1 / 2), not applied."""
+    fill, shoulder socket opened by deleting one vertex (8-vert loop), A-pose shoulder cap (`arm_deg` below
+    horizontal) with a 6-vert arm ring, optional breast (deleted vertex, radial cap), 8-vert thigh ring.
+    The crotch hangs below the first ring and the shoulders and neck sit on the last one, so the ring heights place
+    them; neck_top, arm_root (x, z of the arm ring centre), arm_r (upper arm) and thigh_r (top of the thigh) are
+    fractions of H: measure them on a slim or heavy character, the defaults are an average adult. crotch_y and
+    neck_y (fractions of H) move the crotch and the shoulders / neck front or back to the character's own centre
+    line; measure them from a real section, never guess them from filled-in rings. Mirror (X, Clipping, Merge
+    0.001 m) + Subdivision (1 / 2), not applied."""
     bm = bmesh.new()
+    dl, du = rings[0][0] - 0.515, rings[7][0] - 0.800  # shift of the pelvis bottom and of the shoulders / neck
+    yl = 0.0 if crotch_y is None else crotch_y - 0.0025  # the default crotch gusset is centred at y = 0.0025 H
+    yh = 0.0 if neck_y is None else neck_y - 0.0040  # the default neck is centred at y = 0.004 H
     V = lambda p: bm.verts.new(Vector(p) * H)
+    Vlo = lambda p: V((p[0], p[1] + yl, p[2] + dl))
+    Vhi = lambda p: V((p[0], p[1] + yh, p[2] + du))
     sw, hw = rings[7][1] / 0.100, rings[0][1] / 0.100  # shoulder and hip width against the female table
     rows = [[V(p) for p in _half_ring(*s)] for s in rings]
-    rows.append([V(p) for p in [(0, -.034, .835), (.025, -.025, .835), (.080 * sw, -.022, .818), (.110 * sw, 0, .815),
-                                (.080 * sw, .028, .818), (.025, .024, .835), (0, .034, .835)]])  # 8 shoulder top
+    rows.append([Vhi(p) for p in [(0, -.034, .835), (.025, -.025, .835), (.080 * sw, -.022, .818), (.110 * sw, 0, .815),
+                                  (.080 * sw, .028, .818), (.025, .024, .835), (0, .034, .835)]])  # 8 shoulder top
 
     def strip(a, b):
         for i in range(len(a) - 1):
@@ -429,11 +526,12 @@ def body_cage(name="Body", H=1.7, rings=RINGS_FEMALE, breasts=True, neck_r=.031)
 
     # Neck: edge between two shoulder points, split it, fill two faces -> 5-vert neck half ring [2AM 08:18]
     sh = rows[8]
-    m = V((.036, .002, .838))
+    m = Vhi((.036, .002, .838))
     bm.faces.new((sh[1], sh[2], sh[3], m))
     bm.faces.new((m, sh[3], sh[4], sh[5]))
     neck0 = [sh[0], sh[1], m, sh[5], sh[6]]
-    neck1 = [V((neck_r * math.sin(t), -neck_r * math.cos(t) + .004, .880)) for t in np.linspace(0, math.pi, 5)]
+    nz = .880 + du if neck_top is None else neck_top
+    neck1 = [V((neck_r * math.sin(t), -neck_r * math.cos(t) + .004 + yh, nz)) for t in np.linspace(0, math.pi, 5)]
     neck1[0].co.x = neck1[-1].co.x = 0.0
     strip(neck0, neck1)
     crease = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
@@ -442,39 +540,40 @@ def body_cage(name="Body", H=1.7, rings=RINGS_FEMALE, breasts=True, neck_r=.031)
 
     # Pelvis bottom: one triangle, 3-quad crotch gusset on the seam, 8-vert leg opening [2AM 03:31-05:09]
     h = rows[0]
-    gF, gM1, gM2, gB = (V(p) for p in [(0, -.050, .475), (0, -.018, .455), (0, .018, .455), (0, .055, .478)])
-    iF, i1, i2, iB = (V(p) for p in [(.018, -.048, .468), (.018, -.017, .450), (.018, .017, .450), (.025, .056, .470)])
-    of, osf, osb, ob = (V((x * hw, y, z)) for x, y, z in [(.060, -.058, .480), (.090, -.030, .490), (.100, .005, .490),
-                                                         (.085, .042, .485)])
+    gF, gM1, gM2, gB = (Vlo(p) for p in [(0, -.050, .475), (0, -.018, .455), (0, .018, .455), (0, .055, .478)])
+    iF, i1, i2, iB = (Vlo(p) for p in [(.018, -.048, .468), (.018, -.017, .450), (.018, .017, .450), (.025, .056, .470)])
+    of, osf, osb, ob = (Vlo((x * hw, y, z)) for x, y, z in [(.060, -.058, .480), (.090, -.030, .490), (.100, .005, .490),
+                                                           (.085, .042, .485)])
     for f in [(h[0], h[1], iF, gF), (h[1], of, iF), (h[1], h[2], osf, of), (h[2], h[3], osb, osf),
               (h[3], h[4], ob, osb), (h[4], h[5], iB, ob), (h[5], h[6], gB, iB),
               (gF, gM1, i1, iF), (gM1, gM2, i2, i1), (gM2, gB, iB, i2)]:
         bm.faces.new(f)
     leg = [iF, i1, i2, iB, ob, osb, osf, of]
-    hip_c = Vector((.056 * hw, 0, .468)) * H
-    circle_loop(leg, center=hip_c, normal=(0.1, 0, 1), radius=.050 * H)  # LoopTools Circle [2AM 05:09]
+    hip_c = Vector((.056 * hw, yl, .468 + dl)) * H
+    circle_loop(leg, center=hip_c, normal=(0.1, 0, 1), radius=thigh_r * .96 * H)  # LoopTools Circle [2AM 05:09]
     for v in (iF, i1, i2, iB):
         v.co.x = max(v.co.x, .008 * H)  # inner thigh stays off the seam
-    extrude_rings(bm, leg, hip_c, (0.06, 0, -1), [(.038 * H, .052 * H, .052 * H, (0, 0, 0))], up=(0, -1, 0))
+    extrude_rings(bm, leg, hip_c, (0.06, 0, -1), [(.038 * H, thigh_r * H, thigh_r * H, (0, 0, 0))], up=(0, -1, 0))
 
     # Shoulder socket: delete one side vertex -> 8-vert loop, flatten on X, circle, extrude [2AM 08:56-09:27]
     a_, u_ = rows[6], rows[7]
     bmesh.ops.delete(bm, geom=[u_[3]], context="VERTS")
     sock = [a_[2], a_[3], a_[4], u_[4], sh[4], sh[3], sh[2], u_[2]]
-    c_sock = Vector((.100 * sw, .003, .795)) * H
-    circle_loop(sock, center=c_sock, normal=(1, 0, 0), radius=.024 * H)
-    ball = extrude_rings(bm, sock, c_sock, (1, 0, 0), [(.016 * H, .026 * H, .026 * H, (0, 0, -.003 * H))])[0]
-    # Shoulder cap: edge, split, two faces on top; the opening left is the 6-vert arm ring, angled 45 deg [2AM 09:49]
+    c_sock = Vector((.100 * sw, .003 + yh, .795 + du)) * H
+    circle_loop(sock, center=c_sock, normal=(1, 0, 0), radius=arm_r * .86 * H)
+    ball = extrude_rings(bm, sock, c_sock, (1, 0, 0), [(.016 * H, arm_r * .93 * H, arm_r * .93 * H, (0, 0, -.003 * H))])[0]
+    # Shoulder cap: edge, split, two faces on top; the opening left is the 6-vert arm ring, angled for the A-pose
+    # [2AM 09:49] (45 deg in the video; measure the character's own arm angle)
     t = max(range(8), key=lambda i: ball[i].co.z)
     o = [ball[(t + k) % 8] for k in range(8)]
     m2 = bm.verts.new(o[0].co + Vector((.018, 0, -.004)) * H)
     bm.faces.new((o[6], o[7], o[0], m2))
     bm.faces.new((m2, o[0], o[1], o[2]))
     arm = [m2, o[2], o[3], o[4], o[5], o[6]]
-    d = Vector((math.cos(math.radians(45)), 0, -math.sin(math.radians(45))))
-    J = Vector((.100 * sw + .040, .003, .772)) * H
-    circle_loop(arm, center=J, normal=d, radius=.028 * H)
-    extrude_rings(bm, arm, J, d, [(.030 * H, .028 * H, .027 * H, (0, 0, 0))])
+    d = Vector((math.cos(math.radians(arm_deg)), 0, -math.sin(math.radians(arm_deg))))
+    J = Vector((.100 * sw + .040, .003 + yh, .772 + du) if arm_root is None else (arm_root[0], .003 + yh, arm_root[1])) * H
+    circle_loop(arm, center=J, normal=d, radius=arm_r * H)
+    extrude_rings(bm, arm, J, d, [(.030 * H, arm_r * H, arm_r * .96 * H, (0, 0, 0))])
 
     # Breast: delete one chest vertex (Mirror Clipping off), extrude, one loop cut, radial cap [2AM 11:17-12:11]
     if breasts:
@@ -497,6 +596,7 @@ def body_cage(name="Body", H=1.7, rings=RINGS_FEMALE, breasts=True, neck_r=.031)
     bm.free()
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
+    ob["arm_deg"] = float(arm_deg)  # body_limbs extrudes the arm on in the same direction
     for p in me.polygons:
         p.use_smooth = True
     mir = ob.modifiers.new("Mirror", "MIRROR")
@@ -563,15 +663,57 @@ LEG = [  # (t along thigh->ankle, r front-back, r side, back offset), fractions 
     (0.38, .040, .039, .000), (0.43, .035, .035, -.001), (0.48, .033, .034, .002),  # pushes in to the knee
     (0.58, .035, .037, .008), (0.70, .029, .030, .005),  # calf swells and sits back (heels)
     (0.84, .022, .023, .002), (1.00, .019, .020, .000)]  # ankle
-ARM = [  # (t along stub->wrist, r up, r front-back, unused), fractions of H
+ARM = [  # (t along stub->wrist, r up, r front-back, front-back offset), fractions of H
     (0.15, .028, .027, 0), (0.35, .026, .025, 0), (0.52, .022, .022, 0),  # upper arm to elbow
     (0.60, .025, .024, 0), (0.75, .021, .019, 0), (0.90, .016, .014, 0), (1.00, .012, .015, 0)]  # forearm bulge, wrist
 
 
-def body_limbs(ob, H=1.7, leg=LEG, arm=ARM, limb_scale=1.0, ankle=(.045, .004, .060), arm_len=.27, arm_deg=45.0):
+def limb_profile_from_mesh(objects, start, end, ts, H, up=(0, -1, 0), max_r=0.07, link=0.008):
+    """Measure a LEG / ARM profile off an existing limb (blockout, sculpt, scan): cross-section the +X limb at each
+    t along start -> end (world points) and read the two radii and the offset (dx, dy, dz) of the cut's centre from
+    the straight line, which is where the elbow or knee bends.
+    up=(0, -1, 0) for a leg (radii front-back, side), (0, 0, 1) for an arm (radii up, front-back). Section points
+    further than max_r (fraction of H) from the axis are ignored, so the torso beside an arm or the other leg
+    stays out. A section that is missing or does not go round the axis (culled under a sleeve) is filled in from
+    its measured neighbours. Returns (rows, filled_ts)."""
+    V, E = world_mesh(objects)
+    s0, s1 = np.array(start, float), np.array(end, float)
+    a = (s1 - s0) / np.linalg.norm(s1 - s0)
+    u = np.array(up, float) - a * (a @ np.array(up, float))
+    u /= np.linalg.norm(u)
+    w = np.cross(a, u)
+    got = {}
+    for t in ts:
+        c = s0 + (s1 - s0) * t
+        cut = section(V, E, c, a) - c
+        cut = cut[(np.linalg.norm(cut, axis=1) < max_r * H) & (cut[:, 0] + c[0] > 1e-4)]
+        if len(cut) < 6:
+            continue
+        # keep only the contour round the axis, so an arm hanging close to the torso does not pick up its side
+        cut = own_contour(cut, int(np.argmin(np.linalg.norm(cut, axis=1))), link * H)
+        if len(cut) < 6:
+            continue
+        cu, cw = cut @ u, cut @ w
+        if not (cu.min() < 0 < cu.max() and cw.min() < 0 < cw.max()):
+            continue
+        centre = u * (cu.max() + cu.min()) / 2 + w * (cw.max() + cw.min()) / 2  # off the straight axis: the bend
+        got[t] = (float(cu.max() - cu.min()) / 2 / H, float(cw.max() - cw.min()) / 2 / H, *(centre / H).tolist())
+    if not got:
+        raise ValueError("no closed limb section: check start/end, list the limb's parts, or raise max_r")
+    known = sorted(got)
+    rows = [(t, *[float(np.interp(t, known, [got[k][i] for k in known])) for i in range(5)]) for t in ts]
+    return rows, [t for t in ts if t not in got]
+
+
+def body_limbs(ob, H=1.7, leg=LEG, arm=ARM, limb_scale=1.0, ankle=(.045, .004, .060), arm_len=.27, arm_deg=None):
     """After the subdivision is applied: extrude the 16-vert leg ring and the 12-vert arm ring and give every
     contour its own loop (one Ctrl+R per contour, pushed in or out) [2AM 19:50-22:17]. limb_scale thickens every
-    ring (about 1.12 for RINGS_MALE); replace LEG / ARM with profiles read off your own references."""
+    ring (about 1.12 for RINGS_MALE). Replace LEG / ARM with profiles measured from your character
+    (limb_profile_from_mesh) or read off its pictures. A row is (t, r1, r2, dy) or, measured, (t, r1, r2, dx, dy,
+    dz): the ring centre's offset from the straight shoulder-wrist or hip-ankle line, so the elbow and knee bend
+    where the character's do. The arm keeps the cage's own angle unless arm_deg is given."""
+    arm_deg = ob.get("arm_deg", 45.0) if arm_deg is None else arm_deg
+    off = lambda r: Vector(r[3:6]) * H if len(r) == 6 else Vector((0, r[3] * H, 0))
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     loops = [l for l, closed in open_loops(bm) if closed]
@@ -581,11 +723,10 @@ def body_limbs(ob, H=1.7, leg=LEG, arm=ARM, limb_scale=1.0, ankle=(.045, .004, .
     k = H * limb_scale
     c = mid(leg_loop)
     axis = Vector(ankle) * H - c
-    extrude_rings(bm, leg_loop, c, axis, [(t * axis.length, f * k, s * k, (0, o * H, 0)) for t, f, s, o in leg],
-                  up=(0, -1, 0))
+    extrude_rings(bm, leg_loop, c, axis, [(r[0] * axis.length, r[1] * k, r[2] * k, off(r)) for r in leg], up=(0, -1, 0))
     c = mid(arm_loop)
     d = Vector((math.cos(math.radians(arm_deg)), 0, -math.sin(math.radians(arm_deg))))
-    extrude_rings(bm, arm_loop, c, d, [(t * arm_len * H, u * k, s * k, (0, 0, 0)) for t, u, s, _ in arm])
+    extrude_rings(bm, arm_loop, c, d, [(r[0] * arm_len * H, r[1] * k, r[2] * k, off(r)) for r in arm])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(ob.data)
     bm.free()
@@ -740,6 +881,71 @@ Save a numbered `.blend` after each step.
 6. **Hands and feet.** `bridge_matching_loops` (or `placeholder_mitten`) for hands and feet with matching ring
    counts. Knee support loops dense in front, merged at the back.
 7. **Final.** `flatten_loop` on the thigh and lower-calf loops. Posture with `proportional_transform`.
+
+### Fitting the cage to an existing character (measured)
+
+When the character already has a body (a blockout, an old sculpt, a scan, or the body under its clothes),
+**measure** every number from it instead of using the default tables. Without measuring, the live test below
+would have started from a 45° arm on a character whose arms hang at 75°, and from a 0.052 H thigh on a 0.026 H
+leg. All measuring helpers cut exact cross-sections through the mesh's edges.
+
+1. **Landmarks** (world, metres). Measure them off the old body:
+   - `crotch`: the lowest centre-line vertex in the pelvis;
+   - `shoulder_top`: the highest point just outside the neck;
+   - the neck: the narrowest section above the shoulders, giving `neck_r` and `neck_z`, and `neck_y` from that
+     section's front-back middle;
+   - `crotch_y`: the middle of the centre-line points just above the crotch;
+   - `wrist`: the far end of the forearm's principal axis;
+   - `ankle`: the lowest leg point;
+   - the shoulder joint: x = top ring half width + 0.035 H, z = `shoulder_top` - 0.035 H.
+2. **Rings.** Run `zs = ring_heights(crotch / H + 0.06, shoulder_top / H - 0.02)`, then
+   `rings, filled = ring_table_from_mesh([old_body], H, zs)`. Report every height in `filled`: it was culled under
+   the clothes and is interpolated.
+3. **Radii.** Read `arm_r` and `thigh_r` off `limb_profile_from_mesh` along shoulder joint -> wrist (use the
+   largest *measured* section when the upper arm is culled) and crotch -> ankle.
+4. **Cage.** `body_cage(..., rings=rings, neck_r=, neck_top=, arm_deg=, arm_root=, arm_r=, thigh_r=, crotch_y=,
+   neck_y=)`, then `apply_stack_and_remirror`.
+5. **Limbs.** Measure `limb_profile_from_mesh` again along the cage's own leg-ring centre -> ankle and arm-ring
+   centre -> wrist. Measure the arm along the angle `body_limbs` will extrude in, so the (dx, dy, dz) offsets carry
+   the elbow bend. Pass both profiles to `body_limbs`.
+6. **Asymmetry.** Apply the Mirror only once the pictures are asymmetric. Then run rounds of `fit_outline` (FRONT,
+   LEFT, alternating) with `outline_match` after each. **`fit_outline` moves every `also` object too.** Snapshot
+   the head, hands, clothes and hair before the rounds and write their coordinates back after each round, or the
+   clothes get warped with the body. Stop when a view is flat for two rounds. With the standard rings, strength 1.0
+   and max_px 12 gained only 0.002 more (to 0.979). With denser rings (20 leg, 14 arm) the same settings made FRONT
+   fall from 0.977 to 0.955.
+
+Never centre the crotch or neck from filled-in rings. Shifting them by the centre of the interpolated top rings
+dropped the start to FRONT 0.948, and LEFT failed at 0.980. Measure them from a real section.
+
+### Live test on a real character
+
+The test used the Ghibli-style girl of this repository's 1:1 run (`ghibli_27f_holes.blend`, Midjourney FRONT and LEFT
+pictures). It ran in a live GUI Blender 4.5.16 over the `blender-live` MCP server, with her clothes, hair, eyes and
+boots, and her own head and hands as a cut-out stand-in. Her old body (`body_retopo`, 142,130 verts) was replaced by
+a measured body cage:
+
+| | Old body (`body_retopo`) | Body cage after 14 fit rounds |
+|---|---|---|
+| Vertices (mirrored) | 142,130 | **1,159** (703 at the cage) |
+| FRONT outline IoU (gate 0.98) | 0.9832 passed | **0.9791 failed**, flat for 4 rounds |
+| LEFT outline IoU | 0.9837 passed | **0.9813 passed** |
+| n-gons / non-manifold / flipped edges | n/a | 0 / 0 / 0 |
+| Knee bent 70° on automatic weights | n/a | 0 faces collapsed below 25 %, 0 stretched past 3× |
+
+- **Where FRONT stalls:** 235 more error pixels than the old body, as 1-pixel slivers along the inner arms under
+  the sleeves and the inner legs. The 12- and 16-vertex rings, moved only by the picture-plane warp, do not follow
+  the drawn edge exactly.
+- **What is left to try:** sculpt those edges by hand (`sculpt_strokes` `grab`, small radius) before calling the
+  view stalled.
+- **The old body's state:** it was culled under the shirt and sleeves (no surface from z 1.23 to 1.30 m, no upper
+  arm). Two torso rings and the upper-arm sections were interpolated.
+- **What the test shows:** the method works on an existing character, and its likeness gate is a hand-finishing
+  step, not automatic.
+- **Scripts:** the test is in `.scratch/body-cage-live/` (`b_build.py`, `f_final.py`, `mcpcall.py`, git-ignored).
+- **Running it:** start Blender yourself with the bridge (`blender.exe file.blend --python
+  mcp/blender-live/bridge.py`, `BLENDER_LIVE_PORT` set). A Blender started by `blender_launch` from a `uv run`
+  client is killed when that client exits.
 
 ## Exit check
 

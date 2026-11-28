@@ -63,14 +63,19 @@ when you start that stage, not before. Each ends with an exit check; do the chec
 
   The method:
   - Build a minimal mirrored cage: pelvis with a crotch gusset, 12-around torso rings, sockets opened by deleting
-    one vertex, a 45° shoulder cap, and an optional radial breast cap. `RINGS_FEMALE` and `RINGS_MALE` are given;
-    write your own ring table from the references for any other body.
+    one vertex, an A-pose shoulder cap, and an optional radial breast cap. `RINGS_FEMALE` and `RINGS_MALE` are
+    given. When the character already has a body (blockout, sculpt, scan, body under clothes), measure the ring
+    table, arm angle, limb radii and bent-limb profiles off it with `ring_table_from_mesh` and
+    `limb_profile_from_mesh`.
   - Shape it with Grab under an unapplied `Subdivision 1`, then apply it **once** and re-mirror.
   - Edit the topology by hand: knife, dissolve, triangle terminations only where little bends, isolated relax.
   - Extrude the 12-vertex arm and 16-vertex leg rings with one loop per contour, bridge hands and feet with
     matching counts, and fix posture with Linear proportional editing.
+
   Read `references/body-cage-topology.md`; `scripts/body_cage_check.py` runs its helpers in headless Blender on a
-  female and a male body.
+  female and a male body. Live on the repository's Ghibli girl, a measured 1,159-vertex cage replaced her
+  142k-vertex body: LEFT outline 0.981 passed, FRONT 0.979 stalled just under 0.98, and a 70° knee bend gave no
+  collapsed faces.
 - **Creature / paleoart route** (AnotherDude: three *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed
   `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance Painter 7.1.0): use it when building a non-humanoid
   creature, dinosaur, dragon, monster, quadruped or paleoart animal whose scale, jaws, digitigrade limbs, multi-tile

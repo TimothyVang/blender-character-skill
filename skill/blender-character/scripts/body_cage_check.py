@@ -64,7 +64,9 @@ def main() -> None:
     ns["apply_stack_and_remirror"](male)
     bm = bmesh.new()
     bm.from_mesh(male.data)
-    m_rings = sorted(len(l) for l, c in ns["open_loops"](bm) if c)
+    m_loops = [l for l, c in ns["open_loops"](bm) if c]
+    m_rings = sorted(len(l) for l in m_loops)
+    leg_c = min((np.array(sum((v.co for v in l), Vector()) / len(l)) for l in m_loops), key=lambda c: c[2])
     bm.free()
     ns["body_limbs"](male, H=1.8, limb_scale=1.12)
     rep_ml = ns["topology_report"](male)
@@ -73,6 +75,35 @@ def main() -> None:
     checks["male_table_same_rules"] = (
         m_tris == 1 and rep_m["ngons"] == 0 and rep_m["non_manifold"] == 0 and rep_m["poles_6plus"] == []
         and m_rings == [12, 16] and rep_ml["ngons"] == 0 and rep_ml["non_manifold"] == 0 and rep_ml["tris"] == 0
+    )
+
+    # 0b. Measuring an existing body: a known cage read back exactly, a culled band filled in, a limb profile
+    probe = ns["body_cage"](name="Probe", H=1.8, rings=ns["RINGS_MALE"], breasts=False, neck_r=.037)
+    probe.modifiers.remove(probe.modifiers["Subdivision"])
+    zs = [r[0] for r in ns["RINGS_MALE"]]
+    rows, filled = ns["ring_table_from_mesh"]([probe], 1.8, zs[:5])  # row 5 meets the arm stub's ring
+    ring_err = max(abs(a - b) for r, s in zip(rows, ns["RINGS_MALE"][:5]) for a, b in zip(r[1:], s[1:]))
+    bm = bmesh.new()
+    bm.from_mesh(probe.data)
+    lo, hi = zs[2] * 1.8, zs[3] * 1.8
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(lo - 1e-6 <= v.co.z <= hi + 1e-6 for v in f.verts)],
+                     context="FACES")
+    bm.to_mesh(probe.data)
+    bm.free()
+    zmid = (zs[2] + zs[3]) / 2
+    rows2, filled2 = ns["ring_table_from_mesh"]([probe], 1.8, [zs[2], zmid, zs[3]])
+    bpy.data.objects.remove(probe, do_unlink=True)
+    ankle = np.array([.045, .004, .060]) * 1.8
+    prof, pfill = ns["limb_profile_from_mesh"]([male], leg_c, ankle, [t for t, *_ in ns["LEG"]], 1.8)
+    want = [(r[1] + r[2]) / 2 * 1.12 for r in ns["LEG"]]
+    prof_err = max(abs((p[1] + p[2]) / 2 - w) / w for p, w in zip(prof, want))
+    counts["measure"] = {"ring_err_H": ring_err, "first_filled": filled, "filled": filled2, "leg_filled": pfill,
+                         "interp_err": abs(rows2[1][1] - (rows2[0][1] + rows2[2][1]) / 2),
+                         "leg_radius_rel_err": round(prof_err, 4)}
+    checks["measure_existing_body"] = (
+        ring_err < 1e-3 and filled == [] and filled2 == [zmid]
+        and abs(rows2[1][1] - (rows2[0][1] + rows2[2][1]) / 2) < 1e-6
+        and pfill == [] and prof_err < 0.12
     )
     male.location.x = 1.4  # beside the female body in the front render
 

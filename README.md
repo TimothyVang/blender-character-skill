@@ -49,7 +49,7 @@ Parts:
 - **Body cage helpers** (`skill/blender-character/scripts/body_cage_check.py`): runs the 3 Python helper blocks of
   `references/body-cage-topology.md` verbatim in headless Blender 4.5.16 (`--background --factory-startup`). It
   builds a female body end to end and a male body (`RINGS_MALE`, no breast step) through the apply and limbs.
-  8 of 8 checks pass:
+  9 of 9 checks pass:
   - one-triangle cage under unapplied Mirror + Subdivision 1;
   - the apply keeps the evaluated mesh and leaves 12 / 16-vertex arm and leg rings;
   - all-quad contour limbs;
@@ -57,7 +57,14 @@ Parts:
   - flatten and circle loops;
   - Linear Connected pelvic tilt;
   - matching-ring bridge that refuses unequal rings;
-  - the same rules on the male table.
+  - the same rules on the male table;
+  - measuring an existing body: a known cage read back to 5e-9 H, a culled band filled in, leg radii within 6 %.
+
+  Live test: in a GUI Blender over real MCP stdio, a measured body cage (1,159 verts) replaced the Ghibli girl's
+  142,130-vert body under her own clothes, head and hands. After 14 `fit_outline` rounds, LEFT passed at 0.9813
+  and FRONT stalled at 0.9791 (the old body measured 0.9832 / 0.9837). The mesh had 0 n-gons, 0 non-manifold
+  edges and 0 flipped edges, and a 70° knee bend gave no collapsed faces. See the end of
+  `references/body-cage-topology.md`.
 - **Creature / paleoart & monster helpers** (`skill/blender-character/scripts/creature_route_check.py`): extracts all 7
   Python helper blocks verbatim from `references/creature-paleoart-route.md` (`skeletal_ref_planes` + `uv_tooth_arcade`,
   `crease_and_bolster_folds`, `reptile_eye_assembly` with dual-Shrinkwrap `Rex_EyeWet` tear meniscus,
