@@ -76,26 +76,28 @@ when you start that stage, not before. Each ends with an exit check; do the chec
   female and a male body. Live on the repository's Ghibli girl, a measured 1,159-vertex cage replaced her
   142k-vertex body: LEFT outline 0.981 passed, FRONT 0.979 stalled just under 0.98, and a 70° knee bend gave no
   collapsed faces.
-- **Creature / paleoart route** (AnotherDude: three *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed
-  `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance Painter 7.1.0): use it when building a non-humanoid
-  creature, dinosaur, dragon, monster, quadruped or paleoart animal whose scale, jaws, digitigrade limbs, multi-tile
-  UDIM skin relief, custom rig or sparse fuzz break humanoid assumptions.
-  - Build at true 1:1 zoological scale (`12.5 m` long × `4.1 m` tall) over orthogonal lateral + dorsal osteology
-    diagrams, pre-unwrapping one low-poly heterodont tooth crown (`Rex_Teeth`) before populating the jaws.
+- **Creature and monster route, for any non-humanoid animal, beast or monster** (AnotherDude: learned from three
+  *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance
+  Painter 7.1.0, **but every technique is general across creatures**—quadrupeds, dragons, beasts, reptiles, amphibians,
+  arachnids, aliens, kaiju, or creature parts like fangs, claws, tails and wet eyes on any character):
+  - Build at **true 1:1 real-world scale** over orthogonal lateral + dorsal anatomy/skeletal diagrams (`Subsurface
+    Scale` and strand radii depend on real metres), and **unwrap one repeating hard element** (tooth, fang, claw,
+    spine, mandible, sucker) before populating rows of them.
   - Sculpt separate masses up to ~10.5M verts (`Voxel Size 0.01 m -> 0.0025 m`), pairing `Draw Sharp` (`Subtract`,
-    `0.50`) V-troughs with `Draw` (`Add`, `0.50`) flanking bolsters for heavy archosaur compression folds.
-  - Retopologize (~20k quads) from four cranial rims (naris vestibule, keyhole orbit, deep oral/palate bag, jaw hinge)
-    into S-neck, trunk sockets, tapering tail and 3-toed digitigrade feet; unwrap with `Minimum Stretch` (`10` iter)
-    across **four longitudinal UDIM tiles (`1001–1004`)** plus a separate `Rex_Sharp` tile for teeth and claws.
-  - Drive scale crevices from baked Curvature + Normal maps, shade skin and enamel with `Random Walk` SSS (`Scale
-    0.1 m`, `Radius 1.0, 0.2, 0.1`), and build a **5-part avian/reptilian eye** (`Rex_Eye`, `Rex_Pupil` dilation keys,
-    raytraced `Rex_Cornea`, `Shrinkwrap + Solidify` nictitating membrane, and a **dual-Shrinkwrap tear meniscus
-    `Rex_EyeWet`** bridging `WrapBody -> skin` and `WrapEye -> cornea`).
-  - Rig with a custom non-humanoid armature (**3-bone digitigrade leg IK**, **additive Local `Copy Rotation` spine and
-    tail curl**, **Y-scale `Action` constraint toe/finger curl**, `Stretch To` muscles, driven joint/jaw correctives;
-    plus **`Spline IK` tentacles/necks**, **folding patagium dragon/bat wings**, **$N$-leg quadruped/arachnid IK**, and
-    **rigid carapace/spike binding** for general monsters) and top with `Fuzz`-masked **Geometry Nodes Hair Curves**
-    tinted from the body's UDIM BaseColor.
+    `0.50`) V-troughs with `Draw` (`Add`, `0.50`) flanking bolsters for weighted compression folds on any thick hide.
+  - Retopologize (~20k quads) from **orifice deformation rims** (nostril tube, eye orbit, full inner oral/throat bag,
+    jaw hinge) into neck, torso limb sockets, tail and branching digits; unwrap with `Minimum Stretch` (`10` iter)
+    across **multi-tile longitudinal UDIMs (`1001–1004+`)** plus a separate sharp-parts tile for teeth, horns and claws.
+  - Drive scale/pore/wart crevices from baked Curvature + Normal maps, shade hide and enamel with `Random Walk` SSS
+    (`Scale 0.1 m`, `Radius 1.0, 0.2, 0.1`), and build a **5-part wet creature eye** (eyeball, slit/round pupil
+    dilation keys, raytraced cornea, `Shrinkwrap + Solidify` third eyelid, and a **dual-Shrinkwrap tear meniscus**
+    bridging `WrapBody -> skin` and `WrapEye -> cornea`).
+  - Rig any creature body plan from modular constraint synergies (**2-bone plantigrade or 3-bone digitigrade/unguligrade
+    limb IK**, **additive Local `Copy Rotation`** spine/tail/neck/ear curl, **Y-scale `Action` constraint**
+    claw/mandible/pincer curl, **`Spline IK`** S-wave tentacles/serpentine necks, **folding patagium wings**,
+    `Stretch To` muscles/membranes, **rigid `1.0` carapace/spike binding**, and driven pose-fix shape keys) and top
+    with vertex-masked **Geometry Nodes Hair Curves** (fur, mane, bristles, quills, protofeathers) tinted straight from
+    the underlying body UDIM BaseColor.
 
   Read `references/creature-paleoart-route.md`; `scripts/creature_route_check.py` verifies all seven of its pure-`bpy`
   helper blocks in headless Blender.

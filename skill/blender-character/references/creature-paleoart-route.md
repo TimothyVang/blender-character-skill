@@ -1,21 +1,21 @@
-# Creature / paleoart route (AnotherDude, *Tyrannosaurus rex* V7)
+# Creature and monster route: any non-humanoid animal, beast or monster (AnotherDude)
 
 Sources studied (all 87 one-minute study sheets + 1080p UI crops watched across three silent timelapses in **Blender 5.1.2** and **Substance Painter 7.1.0**):
 - **#1 (70× speed, 15 min 52 s):** [Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=JFP8bHHUUo4) — timestamps `[AD1 mm:ss]`, labels in `annotations/JFP8bHHUUo4/`.
 - **#1 Slowed (30× speed, 37 min 01 s):** [(SLOWED) Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=W6IeDnLGFOo) — timestamps `[AD1S mm:ss]`, labels in `annotations/W6IeDnLGFOo/`.
 - **#3 (27 min 54 s):** [Blender/Substance Painter | Tyrannosaurus Rex timelapse #3 (Texturing, Rigging, Final Touches)](https://www.youtube.com/watch?v=GHAV51igy9c) — timestamps `[AD3 mm:ss]`, labels and full chronological walkthrough in `annotations/GHAV51igy9c/`.
--Artist channel: [AnotherDude](https://www.youtube.com/channel/UCeRS_CGeOFRA4UXSdd4t7IA). Skeletal restoration reference of FMNH PR 2081 (*"Sue"*, Brochu 2003) by [Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460).
+- Artist channel: [AnotherDude](https://www.youtube.com/channel/UCeRS_CGeOFRA4UXSdd4t7IA). Skeletal restoration reference of FMNH PR 2081 (*"Sue"*, Brochu 2003) by [Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460).
 
-Use this route when building a **non-humanoid creature, dinosaur, dragon, monster, quadruped, or paleoart animal** whose proportions, jaws, digitigrade limbs, multi-tile UDIM skin relief, custom rig, or sparse fur/protofeather groom break humanoid assumptions:
+**A *Tyrannosaurus rex* is the videos' example, not the boundary of the method.** Every technique in sections 1–6 solves a general creature problem that appears identically on wolves, lions, horses, dragons, lizards, sharks, insects, demons, aliens, and kaiju—and individual pieces (pre-UV'd teeth/claws, `Draw Sharp + Draw` skin folds, the dual-Shrinkwrap `EyeWet` tear meniscus, `Action`-driven claws, UDIM-tinted fur) plug straight into humanoid monsters too. Section 7 adds the four remaining body-plan modules (`Spline IK` tentacles/necks, folding patagium wings, $N$-pair plantigrade/digitigrade legs, and rigid chitin/osteoderm armor).
 
-| What differs | Sculpt route (human default) | Anime / VRM route (`WL`) | **Creature / paleoart route (`AD`, this file)** |
+| What differs | Sculpt route (human default) | Anime / VRM route (`WL`) | **Creature & monster route (`AD`, this file)** |
 |---|---|---|---|
-| Scale & reference | ~1.7 m standing human A-pose | Stylized human proportions | **True 1:1 zoological scale** (`12.5 m` long × `4.1 m` tall), aligned to orthogonal **lateral + dorsal osteology blueprints** |
-| Hard oral & claw parts | One `Mouth` object added at stage 06 | Smooth rest mouth; inner bag for `jawOpen` | **Pre-UV-unwrapped heterodont tooth arcade** (`Rex_Teeth`, `Mirror + Subdiv 2`) + UV-displaced keratin claws (`Rex_Sharp`) |
-| Skin folds & surface relief | Muscle sculpt -> simple normal bake | Smooth cel-shaded cages, zero sculpt folds | **10.5M-vert voxel sculpt** (`0.0025 m`) pairing **`Draw Sharp` (`Subtract`) troughs + `Draw` (`Add`) bolsters**, baked to **Normal + Curvature + Height** |
-| Retopology (`~20k` quads) | Humanoid face loops + cylindrical limbs | ~2k head + ~2k body cages | **4 cranial rims** (naris tube, keyhole orbit, deep oral/palate bag, jaw hinge) + S-neck, trunk sockets, long tail, **3-toed + hallux digitigrade foot** |
-| UVs, shading & eyes | Single 0–1 UV map per piece, eyeballs + lids | Straightened `Gridify` strips, flat masks | **4 longitudinal UDIM tiles (`1001–1004`)**, Curvature-masked scales, **`Random Walk` SSS** (`Scale 0.1 m`), **5-part eye** with **dual-Shrinkwrap tear meniscus (`Rex_EyeWet`)** |
-| Rig & groom | Rigify `human` metarig + Hair Curves scalp | 54-bone VRM Humanoid + NURBS hair ribbons | **Custom 253-bone creature rig** (**3-bone digitigrade IK**, additive **`Copy Rotation` tail/spine**, **Y-scale `Action` digit curl**, `Stretch To` muscles, driven correctives) + **UDIM-tinted Hair Curves `Rex_Fur`** |
+| Scale & reference | ~1.7 m standing human A-pose | Stylized human proportions | **True 1:1 zoological scale** (real metres so SSS & fur radii work), aligned to orthogonal **lateral + dorsal anatomy/osteology diagrams** |
+| Repeating hard parts | One `Mouth` object added at stage 06 | Smooth rest mouth; inner bag for `jawOpen` | **Unwrap one unit first** (tooth, fang, claw, spine, mandible), then populate rows under `Mirror + Subdiv` + UV `Displace` |
+| Skin folds & surface relief | Muscle sculpt -> simple normal bake | Smooth cel-shaded cages, zero sculpt folds | **High-density voxel sculpt** (`0.0025 m`) pairing **`Draw Sharp` (`Subtract`) troughs + `Draw` (`Add`) bolsters**, baked to **Normal + Curvature + Height** |
+| Retopology (`~20k` quads) | Humanoid face loops + cylindrical limbs | ~2k head + ~2k body cages | **Orifice rims first** (nostril tube, orbit, deep oral/throat bag, jaw hinge) -> neck, torso limb sockets, tail & branching digits |
+| UVs, shading & eyes | Single 0–1 UV map per piece, eyeballs + lids | Straightened `Gridify` strips, flat masks | **Longitudinal UDIMs (`1001–1004+`)**, Curvature-masked crevices, **`Random Walk` SSS**, **5-part eye** with **dual-Shrinkwrap tear meniscus (`EyeWet`)** |
+| Rig & groom | Rigify `human` metarig + Hair Curves scalp | 54-bone VRM Humanoid + NURBS hair ribbons | **Modular creature rig** (`2/3`-bone limb IK, additive `Copy Rotation` spine/tail, Y-scale `Action` claws, `Spline IK` tentacles, wing fold, `Stretch To` muscles, rigid armor) + **UDIM-tinted Hair Curves** |
 
 All likeness and clay checks (`SKILL.md`, `clay-first.md`, `likeness-1to1.md`) still apply whenever reference views exist. Every pure-`bpy` helper block below is self-contained and verified in headless Blender 4.5.16 (`scripts/creature_route_check.py`).
 
