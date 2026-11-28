@@ -17,6 +17,7 @@ Parts:
 | Speed-sculpt recipe | `skill/blender-character/scripts/speed_sculpt.py` | That method as Python: an ordered plan of `blender-live` tool calls (spheres per part, face strokes, eyes before lids, brow/lash strips, hair locks, mask-extract clothes, vertex paint, toon material, rim lights). Tested without Blender in `tests/test_speed_sculpt.py`. |
 | Anime / VRM route annotations | `annotations/duXdjShJlD4/` | 907 labels (789 seen, 118 inferred) across 10 stage JSONL files plus `walkthrough.md`, read from all 898 one-minute 2×2 study sheets of Wulong's 14.5-hour silent *Arcana* build, backing `references/anime-vrm-route.md` and `scripts/anime_vrm_check.py`. |
 | Body cage annotations | `annotations/NO7a5AUef7U/` | 112 labels across 9 chapter JSONL files, read from all 44 one-minute 2×2 study sheets (plus extra frames at every topology step) of 2AM's narrated body-topology video, backing `references/body-cage-topology.md` and `scripts/body_cage_check.py`. |
+| Creature / paleoart route annotations | `annotations/GHAV51igy9c/`, `W6IeDnLGFOo/`, `JFP8bHHUUo4/` | 181 labels across 15 stage JSONL files plus `annotations/GHAV51igy9c/walkthrough.md`, read from all 87 one-minute 2×2 study sheets (plus 1080p UI crops) of AnotherDude's three *Tyrannosaurus rex* V7 timelapses, backing `references/creature-paleoart-route.md` and `scripts/creature_route_check.py`. |
 
 ## Status
 
@@ -57,6 +58,14 @@ Parts:
   - Linear Connected pelvic tilt;
   - matching-ring bridge that refuses unequal rings;
   - the same rules on the male table.
+- **Creature / paleoart & monster helpers** (`skill/blender-character/scripts/creature_route_check.py`): extracts all 7
+  Python helper blocks verbatim from `references/creature-paleoart-route.md` (`skeletal_ref_planes` + `uv_tooth_arcade`,
+  `crease_and_bolster_folds`, `reptile_eye_assembly` with dual-Shrinkwrap `Rex_EyeWet` tear meniscus,
+  `assign_longitudinal_udims` + `build_creature_udim_sss_material`, `theropod_creature_rig` with 3-bone digitigrade IK,
+  additive `Copy Rotation` tail curl, Y-scale `Action` toe curl and `Stretch To` muscle, `attach_creature_fuzz`, and
+  generalized monster rigs `spline_ik_tentacle_rig` + `wing_patagium_rig` + `add_monster_limb_ik` +
+  `bind_rigid_osteoderms`) and runs them in headless Blender 4.5.16 (`--background --factory-startup`), 10 of 10 checks
+  passing.
 - **Skill stage files (Stages 01–11 E2E proof):** executed end to end in live Blender 4.5.16 through the `blender-live` MCP server from a real front concept image (`character_01_refs.blend` through `character_11_final.blend`): 13 blockout parts, sculpted face/body (`BLK_head` `symmetry_error=0.000385`, `symmetry_p95_error=0.001598`, `symmetry_max_error=0.004978`), clothes/cloak/hair/goggles, manifold retopo (`body_retopo` 6,060 faces, `non_manifold_edges=0`), 13 UV-unwrapped meshes, `hair_scalp` + 710 hair curves, 15 shaded renderables, Rigify 918-bone rig (`0` unweighted body vertices, `0.4618 m` verified pose deformation), and Cycles studio renders.
   - **Likeness measurement (`outline_match`, `threshold=0.98`):** `FRONT` measured `0.9055` IoU (`failed` at the strict `0.98` target; remaining gap comes from the reference's studio floor cast shadow, inter-boot shadow, and fine hair/cuff differences). `BACK`, `LEFT`, `RIGHT`, and `TOP` were `not_run` ("looked at, not measured", no reference pictures for those views).
   - **Limitations:** retopology in the scripted E2E run used voxel/clean-mesh lowpoly proxies rather than hand-placed edge-loop patches; hitting `>= 0.98` across multiple views still requires multi-view clean-cutout references and iterative sculpting/fitting. Bpy snippets in stage files carry explicit verification markers for Blender 4.5.16.
@@ -202,3 +211,13 @@ frames is included here.
 timestamps are marked `2AM`. The video studies HoYoverse gacha bodies; the notes generalise the method to any
 character body. The cage helpers are our own `bpy` re-implementation, not the artist's file, and nothing from the
 video is included here.
+
+`references/creature-paleoart-route.md` and `annotations/GHAV51igy9c/walkthrough.md` are our own notes on AnotherDude's
+([channel](https://www.youtube.com/channel/UCeRS_CGeOFRA4UXSdd4t7IA)) three *Tyrannosaurus rex* V7 timelapses:
+[Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=JFP8bHHUUo4),
+[(SLOWED) Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=W6IeDnLGFOo)
+and [Blender/Substance Painter | Tyrannosaurus Rex timelapse #3 (Texturing, Rigging, Final Touches)](https://www.youtube.com/watch?v=GHAV51igy9c)
+(timestamps marked `AD1`, `AD1S` and `AD3`; skeletal restoration reference of FMNH PR 2081 by
+[Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460)). Only the
+workflow is described and re-implemented in pure `bpy`; the model and videos are AnotherDude's, and nothing from the
+videos or their frames is included here.

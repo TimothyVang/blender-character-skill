@@ -4,7 +4,7 @@ The stage files say *what* each artist builds. This file says *how they use the 
 tool, which settings, which habits, read off their screens. Each section ends with the agent equivalent (you have
 no mouse or hotkeys: every action is a `blender-live` tool call or `exec_python`).
 
-Four sources:
+Five sources:
 
 | Artist | Route | Videos studied | How it was read |
 |---|---|---|---|
@@ -13,9 +13,10 @@ Four sources:
 | YanSculpts | speed-sculpt route | five videos: two 22-minute timelapses, three narrated Shorts | frames, his narration (Whisper), 252 labels |
 | MRScapsule | anime clay (`anime-clay-planes.md`) | all 48 Shorts on `@MRScapsule` (23 min, music only), in ZBrush | stroke overlay, DynaMesh field, brush shelf, before/after forms: 100 frame grids, 285 labels |
 | Wulong (`@Wulong3D`) | anime / VRM avatar route (`anime-vrm-route.md`) | `duXdjShJlD4` (14 h 33 min silent, 5 fps at 6×) | all 898 one-minute 2×2 sheets read in order: 907 labels |
+| AnotherDude | creature / paleoart route (`creature-paleoart-route.md`) | `JFP8bHHUUo4` (16 min), slowed `W6IeDnLGFOo` (37 min), `GHAV51igy9c` (28 min), silent | all 87 one-minute 2×2 sheets + 1080p UI crops: 181 labels |
 
 Kenny Praise's screen habits are already in each stage file under "How the artist works on screen". The other
-three are here.
+four are here.
 
 ## Nhij Quang: box modelling in Edit Mode (low-poly game route)
 
@@ -211,6 +212,36 @@ hidden. Front and side reference images sit beside the mesh `[2AM 01:44, 20:44]`
 - **Triangles are tolerated** where little bends. N-gons are not.
 - **He admits mistakes on screen** ("retention baiting with bad topo") and fixes them a few minutes later
   `[2AM 17:45, 19:15]`. Reading `topology_report` after every pass catches the same detours.
+
+## AnotherDude: skeletal blueprints, 4-UDIM Curvature/SSS, custom creature IK and Hair Curves fuzz (creature / paleoart route)
+
+**Set-up.** Blender 5.1.2 (Layout, Sculpting, UV Editing, Shading, RetopoFlow header installed) paired with Substance
+Painter 7.1.0 for 4-tile UDIM painting `[AD1S 00:07]`, `[AD3 00:06, 01:55]`. Built at true 1:1 zoological scale
+(`1.9 m × 12.5 m × 4.1 m`) over perpendicular lateral and dorsal skeletal Image Empties (`FMNH PR 2081 "Sue"`) plus a
+2D soft-tissue profile drawing. Retopo cages are shaded vivid red over the grey `10.46M`-vertex sculpt target
+(`Cube.006`) so un-retopologized regions show through immediately `[AD1S 19:52]`.
+
+**Tools, modifiers and constraints on screen, and their agent equivalents:**
+
+| What AnotherDude uses | Settings read on screen | Agent equivalent (`creature-paleoart-route.md`) |
+|---|---|---|
+| Orthogonal skeletal Image Empties + pre-UV'd teeth | `Empty` (`Image`, `Size 2 m`), `Rex_Teeth` (`1,987` verts, `Mirror X + Subdiv 2`, longitudinal half-shell UVs on `Uv512`) `[AD1S 00:07, 00:37, 34:35]` | `skeletal_ref_planes`, `uv_tooth_arcade` |
+| Sculpt `Grab` / `Crease Polish` / `Clay Strips` | `Grab` **0.400** (`214 px`), `Crease Polish` **0.250** (`Subtract`, `108–244 px`); voxel sizes `0.01 -> 0.0025 -> 0.002 m` (`Preserve Volume` on, `Dyntopo` off) `[AD1 02:19]`, `[AD1S 03:50, 06:18, 17:09]` | `sculpt_strokes`, `sculpt_remesh` |
+| Paired `Draw Sharp` + `Draw` wrinkle pass | `Draw Sharp` (`Subtract`, **0.500**, `62–188 px`) for V-troughs + `Draw` (`Add`, **0.500**, `44–46 px`) for convex bolsters between troughs `[AD1S 16:56–17:40]` | `crease_and_bolster_folds` |
+| Head & body retopo cages (`Rex_Retop`, `.001`) | Head: `Mirror X` (`Clipping`, `Merge 0.001 m`) + `Shrinkwrap` (`Nearest Surface Point`, `On Surface`). Body inserts `Subdivision 1/2` *before* `Shrinkwrap`; ~19.5k–19.7k quads `[AD1S 19:52, 28:36, 34:35]` | `bmesh` 4-rim strips + `Mirror -> Subdiv -> Shrinkwrap` |
+| `Minimum Stretch` UVs -> 4 UDIM tiles (`1001–1004`) | `Unwrap > Minimum Stretch` (`10` iter, `Scaled Margin 0.016`), `Uv4K` (`4096`) / `Uv1k` / `Uv512` grids -> `Rex_Body` 4 UDIMs + `Rex_Sharp` 1 UDIM `[AD1 14:45]`, `[AD3 00:06]` | `assign_longitudinal_udims` + `bpy.ops.uv.unwrap(method='MINIMUM_STRETCH')` |
+| Substance Curvature masks + Blender `Random Walk` SSS | Baked Normal + Curvature (`Levels 0.468`), Tri-planar `Grunge Dirt` (`Scale 7.58`), `Random Walk` SSS (`Scale 0.1 m`, `Radius 1.0, 0.2, 0.1`), `Rex_Sharp` UV `Displace` (`0.025`) `[AD3 00:47, 02:36, 05:19, 07:21]` | `build_creature_udim_sss_material` |
+| 5-part eye + `Rex_EyeWet` meniscus | `Rex_Cornea` (`Dithered`, `Raytraced Transmission`, `IOR 1.376`), `Rex_NictMem` (`Shrinkwrap Outside Surface 0.001 m + Solidify 0.0009 m`), `Rex_EyeWet` (`Subdiv` + **dual Shrinkwrap** `WrapBody` / `WrapEye` + `Solidify 0.001 m`) `[AD3 05:32, 07:35, 07:48]` | `reptile_eye_assembly` |
+| 253-bone custom creature rig (`Rex_Armature`) | `Foot_L` **3-bone IK** (`500` iter, `Stretch`); **additive Local `Copy Rotation`** spine/tail (`Influence 0.25`); **Y-scale `Action`** digit curl (`FingersToes_Rig_Action`); `Stretch To` muscles; driven `ShinFix` / `ElbowFix` / `Jaw*Fix`; `Big_Ctrl` switches `[AD3 11:22–26:22]` | `theropod_creature_rig` |
+| Geometry Nodes Hair Curves (`Rex_Fur`) | `Fuzz` vertex group + `Set Hair Curve Profile` (`0.001–0.002 m`) + `Trim` + `Interpolate` (`Density 5000–10000`, `Guides 4`) + `Noise` + `Frizz` + `Surface Deform`; UDIM BaseColor × `0.5` -> `Principled Hair BSDF` (`Chiang`, `Direct Coloring`) `[AD3 26:22–27:35]` | `attach_creature_fuzz` |
+
+**Habits.**
+- **Check every wrinkle pass from full-body profile.** He zooms right out after carving joint folds so local creases
+  never break the 12.5 m silhouette `[AD1S 17:47, 19:40]`.
+- **Round-trip textures into Cycles early.** He exports rough UDIMs into Blender after the first oral/base pass and
+  checks `Random Walk` SSS against a strong rear Point light `[AD3 01:55, 06:40]`.
+- **One control per biological synergy.** Tail sweep (`Tail_Ctrl_0`), digit curl (`Y Scale` on `*_Ctrl`), pupil
+  dilation (`Eye_Contract` / `Eye_Expand`), and collection visibility (`Big_Ctrl`) are collapsed onto single controls.
 
 ## What carries over to an agent
 

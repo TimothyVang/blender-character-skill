@@ -36,6 +36,9 @@ STAGES = [   # chapter-title words -> the skill's stage file
     ("head", "03-sculpt-face"), ("chest", "04-sculpt-body"), ("hand", "04-sculpt-body"), ("shoe", "05-clothes-accessories"),
     ("short", "05-clothes-accessories"), ("cloth", "05-clothes-accessories"), ("godot", "11-lighting-presenting"),
     ("export", "11-lighting-presenting"),
+    # creature / paleoart timelapse chapter titles (including common typos)
+    ("basesculpt", "02-blockout"), ("wrinkle", "04-sculpt-body"), ("retoplog", "06-retopology"),
+    ("fuzz", "08-hair"), ("fur", "08-hair"), ("feather", "08-hair"),
 ]
 
 

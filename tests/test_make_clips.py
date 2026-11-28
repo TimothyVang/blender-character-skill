@@ -96,3 +96,17 @@ def test_stage_tags_for_a_box_modelling_speed_model():
               "Mixamo Rigging": "10-rigging-posing", "Import to Godot": "11-lighting-presenting"}
     assert {t: mc.stage_for(t) for t in expect} == expect
     assert mc.stage_for("<Untitled Chapter 1>") is None
+
+
+def test_stage_tags_for_creature_timelapse():
+    expect = {
+        "Basesculpt": "02-blockout",
+        "omg i hate wrinkles": "04-sculpt-body",
+        "Retoplogy": "06-retopology",
+        "Retopology": "06-retopology",
+        "UV mapping": "07-uv",
+        "Texturing": "09-shading-texturing",
+        "Rigging": "10-rigging-posing",
+        "Fuzz": "08-hair",
+    }
+    assert {t: mc.stage_for(t) for t in expect} == expect

@@ -71,6 +71,29 @@ when you start that stage, not before. Each ends with an exit check; do the chec
     matching counts, and fix posture with Linear proportional editing.
   Read `references/body-cage-topology.md`; `scripts/body_cage_check.py` runs its helpers in headless Blender on a
   female and a male body.
+- **Creature / paleoart route** (AnotherDude: three *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed
+  `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance Painter 7.1.0): use it when building a non-humanoid
+  creature, dinosaur, dragon, monster, quadruped or paleoart animal whose scale, jaws, digitigrade limbs, multi-tile
+  UDIM skin relief, custom rig or sparse fuzz break humanoid assumptions.
+  - Build at true 1:1 zoological scale (`12.5 m` long × `4.1 m` tall) over orthogonal lateral + dorsal osteology
+    diagrams, pre-unwrapping one low-poly heterodont tooth crown (`Rex_Teeth`) before populating the jaws.
+  - Sculpt separate masses up to ~10.5M verts (`Voxel Size 0.01 m -> 0.0025 m`), pairing `Draw Sharp` (`Subtract`,
+    `0.50`) V-troughs with `Draw` (`Add`, `0.50`) flanking bolsters for heavy archosaur compression folds.
+  - Retopologize (~20k quads) from four cranial rims (naris vestibule, keyhole orbit, deep oral/palate bag, jaw hinge)
+    into S-neck, trunk sockets, tapering tail and 3-toed digitigrade feet; unwrap with `Minimum Stretch` (`10` iter)
+    across **four longitudinal UDIM tiles (`1001–1004`)** plus a separate `Rex_Sharp` tile for teeth and claws.
+  - Drive scale crevices from baked Curvature + Normal maps, shade skin and enamel with `Random Walk` SSS (`Scale
+    0.1 m`, `Radius 1.0, 0.2, 0.1`), and build a **5-part avian/reptilian eye** (`Rex_Eye`, `Rex_Pupil` dilation keys,
+    raytraced `Rex_Cornea`, `Shrinkwrap + Solidify` nictitating membrane, and a **dual-Shrinkwrap tear meniscus
+    `Rex_EyeWet`** bridging `WrapBody -> skin` and `WrapEye -> cornea`).
+  - Rig with a custom non-humanoid armature (**3-bone digitigrade leg IK**, **additive Local `Copy Rotation` spine and
+    tail curl**, **Y-scale `Action` constraint toe/finger curl**, `Stretch To` muscles, driven joint/jaw correctives;
+    plus **`Spline IK` tentacles/necks**, **folding patagium dragon/bat wings**, **$N$-leg quadruped/arachnid IK**, and
+    **rigid carapace/spike binding** for general monsters) and top with `Fuzz`-masked **Geometry Nodes Hair Curves**
+    tinted from the body's UDIM BaseColor.
+
+  Read `references/creature-paleoart-route.md`; `scripts/creature_route_check.py` verifies all seven of its pure-`bpy`
+  helper blocks in headless Blender.
 
 ## How the artists use Blender, and learning from more videos
 
@@ -85,6 +108,9 @@ when you start that stage, not before. Each ends with an exit check; do the chec
     layer stacks, Krita lace/zipper round-trips, VRM Humanoid 4-bone weighting and ARKit 52 blendshapes.
   - 2AM: Auto Mirror + LoopTools in Edit Mode, Grab under a live Subdivision, Quick Favorites relax passes,
     Linear Connected proportional editing.
+  - AnotherDude: 1:1 skeletal-blueprint sculpting, `Draw Sharp + Draw` compression folds, 4-UDIM Curvature/SSS
+    shading, dual-Shrinkwrap `Rex_EyeWet` meniscus, 3-bone digitigrade IK + `Action` digit curl rig, and UDIM-tinted
+    Hair Curves fuzz.
 
   Read it with the route you are on.
 - `references/anime-clay-planes.md`: how to sculpt anime, manga or chibi clay, from MRScapsule's 48 Shorts. It
