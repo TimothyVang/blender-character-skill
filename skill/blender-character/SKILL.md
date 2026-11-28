@@ -37,7 +37,22 @@ when you start that stage, not before. Each ends with an exit check; do the chec
 
   Read `references/speed-sculpt.md` instead of stages 02 to 09. `scripts/speed_sculpt.py` writes the
   whole method as an ordered list of tool calls. Its exit checks are stage 11's, plus the likeness checks.
+- **Anime / VRM avatar route** (Wulong `@Wulong3D`: 14.5-hour silent *Arcana* build `duXdjShJlD4`): use it when the
+  job asks for an animatable cel-shaded anime character, VTuber / VRM avatar, or stylized game character (~50k–150k
+  tris) with flowing ribbon hair, secondary skirt/hair bone chains, or ARKit 52 (`Perfect Sync`) facial blendshapes.
+  - Head and body start as quad-only Round Cubes shaped with Grab (0.4) and hand-retopologized under `Mirror +
+    Subdivision + Shrinkwrap`, with tight layers (stockings, lingerie) traced directly into the body topology and
+    painted onto skin so joints never clip.
+  - Lashes, brows, iris rings, uniform panels, knife-pleat skirt and shoes stay low-poly `Mirror + Subdivision +
+    Solidify` cages with `Edge Crease` on crisp folds; hair starts as bevelled 3D NURBS paths converted to quad-strip
+    meshes and squared (`Gridify`) into vertical UV columns.
+  - All light, AO, rim and reflected tints are hand-painted under EEVEE `Standard` (`Look: None`) into 2048 black
+    image masks over flat `Solid Color` (`Mix` / `Multiply`) layers, with repeating lace and zippers round-tripped in 2D.
+  - Deform-only VRM Humanoid rig (`<= 4` weights per vertex, painted while bent) + `Skirt`/`Hair`/tie secondary bone
+    chains + all 52 ARKit camelCase facial shape keys (`jawOpen + mouthClose` corrective, `Left -> Right` shape-key mirror).
 
+  Read `references/anime-vrm-route.md` alongside the stage pointers; `scripts/anime_vrm_check.py` verifies its pure-`bpy`
+  helpers in headless Blender. Likeness and clay checks still apply whenever reference pictures exist.
 - **Body cage, for any character body, on any route** (2AM `@2amgoodnight`, `NO7a5AUef7U`; learned from
   HoYoverse gacha bodies, but the method is general): use it whenever a body must be rigged or animated and needs
   clean, light, deformation-ready topology. That covers male or female, realistic or stylized, slim, heavy or
@@ -66,6 +81,8 @@ when you start that stage, not before. Each ends with an exit check; do the chec
     ink, toon material and lights;
   - MRScapsule (ZBrush, anime figures): planar cuts, DynaMesh raised by stage, Mask + Gizmo moves, low-poly lock
     strips, each with its Blender equivalent.
+  - Wulong (`@Wulong3D`): Sculpt-workspace hybrid editing, Grab-on-cages, Mio3 UV `Gridify`, Ucupaint 2048 black-mask
+    layer stacks, Krita lace/zipper round-trips, VRM Humanoid 4-bone weighting and ARKit 52 blendshapes.
   - 2AM: Auto Mirror + LoopTools in Edit Mode, Grab under a live Subdivision, Quick Favorites relax passes,
     Linear Connected proportional editing.
 

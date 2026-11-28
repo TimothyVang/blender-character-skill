@@ -466,8 +466,13 @@ reproduce the sculpt and switch on and off).
 - He sculpts corrections by hand with a pen. Here that is `sculpt_strokes` on a posed copy, which is coarser.
 - How a corrective *looks* is judged by eye, with your own hand or a mirror as reference, as he does
   [YT 03:13, 06:59]; `max_error` only proves the key reproduces the sculpt.
-- Long hair, ponytails, capes, the skirt's swing: secondary motion needs a bone chain (Rigify `basic.copy_chain`
-  or a spline IK chain) or a simulation. Not covered.
-- Face animation (lip sync, expressions) beyond the stage 10 eyelid key: not covered.
+- Long hair, ponytails, capes, the skirt's swing: covered in `anime-vrm-route.md` section 7 (`[WL 13:26:22-14:07:51]`,
+  `add_secondary_chain`): radial `skirt_<col>_<row>` pleat chains in a `Skirt` bone collection (1.0 at the hem, faded
+  into `spine` at the waist), Seam-isolated `Hair` lock chains, tie chains (`chest_tie_0..2`), and `cloak_dummy` proxy
+  weight transfer for open lace capes.
+- Face animation (lip sync, iOS/`Perfect Sync` tracking, expressions): covered in `anime-vrm-route.md` section 8
+  (`[WL 14:07:51-14:32:59]`): all 52 ARKit camelCase shape keys (`ensure_arkit_keys`), oral cavity built on `Basis` so
+  every key inherits it, 3D eyelashes moved inside `eyeBlinkLeft/Right`, `mouthClose` sculpted while `jawOpen = 1.0`
+  (`add_stacked_corrective_key`), and `*Left -> *Right` mirroring (`mirror_shape_key_from_mix`).
 - Rigify's own Action and Clear buttons beside each snap button bake a snap across a frame range; not scripted
   here.

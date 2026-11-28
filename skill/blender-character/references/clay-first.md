@@ -100,6 +100,9 @@ result = 'clay'
    - Two Blender traps came out of testing it:
      - a voxel remesh coarser than `h/90` turns plane edges into stair-steps;
      - `sculpt_relax` evens a surface but never rounds a corner.
+   - **Cel-shaded VRM / VTuber avatars (`anime-vrm-route.md`, Wulong):** shape a quad `round_cube` head with `grab`
+     (0.4), keep lashes/brows/iris rings as separate creased Subdivision cages rather than clay carves, and build hair
+     from bevelled 3D NURBS ribbons (`nurbs_ribbon_to_strip_mesh`).
 6. **Close the last percent without wrecking the clay.** In order of preference:
    - **Fit each part to the pictures' own profile.** For each part, cut its region out of the 2K FRONT and side
      pictures by its colour (skirt navy, hair brown, bow red, shirt cream, boots brown), so an arm drawn over the

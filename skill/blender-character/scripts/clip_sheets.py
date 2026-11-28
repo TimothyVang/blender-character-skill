@@ -96,14 +96,14 @@ def planned_rows(dir: Path, video_id: str, min_s: float = 8.0, max_s: float = 30
 
 
 def make_sheets(dir: Path, video_id: str, ffmpeg_dir: str | None, chapters: str | None = None, workers: int = 6,
-                silent: bool = False) -> int:
+                silent: bool = False, min_s: float = 8.0, max_s: float = 30.0) -> int:
     dir = Path(dir)
     if not ffmpeg_dir: raise RuntimeError("ffmpeg not found: pass --ffmpeg DIR or put ffmpeg on PATH")
     manifest = dir / "clips" / "manifest.jsonl"
     if manifest.exists():
         rows = [json.loads(l) for l in manifest.read_text(encoding="utf-8").splitlines() if l.strip()]
     else:                      # clips not cut yet: work out the same segments make_clips.py will use
-        rows = planned_rows(dir, video_id, silent=silent)
+        rows = planned_rows(dir, video_id, min_s, max_s, silent=silent)
     if chapters:
         keep = cg._parse_chapter_selection(chapters, [{"n": r["chapter_n"]} for r in rows])
         rows = [r for r in rows if r["chapter_n"] in keep]
@@ -133,9 +133,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("dir"); ap.add_argument("--chapters", default=None)
     ap.add_argument("--workers", type=int, default=6); ap.add_argument("--ffmpeg", default=None)
     ap.add_argument("--silent", action="store_true", help="no narration: plan equal clips per chapter")
+    ap.add_argument("--min", type=float, default=8.0, help="shortest clip in s when no clips/manifest.jsonl exists")
+    ap.add_argument("--max", type=float, default=30.0,
+                    help="longest clip in s when no clips/manifest.jsonl exists (60 = one sheet per minute)")
     a = ap.parse_args(argv)
     d = Path(a.dir)
-    return make_sheets(d, d.name, a.ffmpeg or cg.find_ffmpeg_dir(), a.chapters, a.workers, a.silent)
+    return make_sheets(d, d.name, a.ffmpeg or cg.find_ffmpeg_dir(), a.chapters, a.workers, a.silent, a.min, a.max)
 
 
 if __name__ == "__main__":

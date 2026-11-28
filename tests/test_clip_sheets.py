@@ -79,3 +79,23 @@ def test_planned_rows_for_a_silent_video(tmp_path):
     (d / "q.info.json").write_text('{"id": "q", "duration": 60, "chapters": [{"start_time": 0, "end_time": 60, "title": "Head Modeling"}]}')
     rows = cs.planned_rows(d, "q", silent=True)
     assert len(rows) == 2 and rows[0]["stage"] == "03-sculpt-face" and rows[-1]["end"] == 60
+
+
+def test_make_sheets_forwards_min_and_max_for_silent_minute_sheets(tmp_path):
+    if not FFMPEG:
+        pytest.skip("ffmpeg not found; set FFMPEG_DIR")
+    d = tmp_path / "arcana"
+    d.mkdir()
+    subprocess.run(
+        [str(Path(FFMPEG) / "ffmpeg"), "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=120:size=320x180:rate=5",
+         "-pix_fmt", "yuv420p", str(d / "arcana.mp4")],
+        check=True,
+    )
+    (d / "arcana.info.json").write_text(
+        json.dumps({"id": "arcana", "duration": 120, "chapters": [{"start_time": 0, "end_time": 120, "title": "2026-07-14.mp4"}]})
+    )
+    assert cs.main([str(d), "--silent", "--min", "30", "--max", "60", "--ffmpeg", FFMPEG, "--workers", "2"]) == 0
+    idx = [json.loads(l) for l in (d / "sheets" / "index.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(idx) == 2
+    assert idx[0]["start"] == 0.0 and idx[0]["end"] == pytest.approx(60.0)
+    assert idx[1]["start"] == pytest.approx(60.0) and idx[1]["end"] == pytest.approx(120.0)

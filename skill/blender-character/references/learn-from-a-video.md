@@ -50,7 +50,7 @@ python scripts/course_grab.py URL [--silent] [--floor 30] [--scene 0.08] [--out 
 
 ```
 python scripts/make_clips.py <out>/<id> [--silent] [--min 8 --max 30]     # 8-30 s clips + clips/manifest.jsonl
-python scripts/clip_sheets.py <out>/<id> [--silent]                       # 2x2 full-resolution frames per clip
+python scripts/clip_sheets.py <out>/<id> [--silent] [--min 8 --max 30]    # 2x2 full-resolution frames per clip
 ```
 
 - **Narrated video, studied a minute at a time:** `make_clips.py` and `clip_sheets.py` with `--min 30 --max 60`
@@ -59,6 +59,9 @@ python scripts/clip_sheets.py <out>/<id> [--silent]                       # 2x2 
   `ffmpeg -ss HH:MM:SS -i <id>.mp4 -frames:v 1` and crop the statistics overlay to read vertex and face counts.
 - **Narrated:** each clip starts where a spoken line starts and never crosses a chapter.
 - **`--silent`:** each chapter is cut into equal clips of at most `--max` s.
+  For a multi-hour 6× timelapse (e.g. `duXdjShJlD4`, 14.5 h -> 898 sheets), run `clip_sheets.py --silent --max 60`
+  straight on the downloaded video without `make_clips.py`: it plans one ~1-minute sequence sheet per minute directly
+  from `<id>.info.json` without cutting 898 intermediate `.mp4` clips.
 - **A sheet** is four 960x540 frames from the 1080p source, each stamped with its time, with the clip's narration
   underneath. You read sheets, not video.
 - **For a Short:** clips of `--min 4 --max 10`. Tiling the 2 s frames into grids is quicker to read than sheets.

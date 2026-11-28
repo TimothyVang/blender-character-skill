@@ -605,6 +605,12 @@ reference will not reach 0.98. Report such a view as "failed at 0.98, iou N; bod
 remaining difference is hair and clothes". Never report it as passed. If the reference shows the bare body in the
 neutral pose, the gap to 0.98 is a proportion error: fix it now, while the parts are still simple.
 
+
+> **Anime / VRM avatar route (`anime-vrm-route.md#1-blockout-and-sculpt-stages-02-to-04`):** build head, torso, limbs
+> and breasts from all-quad **Round Cubes** (`round_cube`, `Corners` / `Arc 8`, zero polar pinching `[WL 0:13:17]`),
+> mirror off-centre parts with `Mirror Object = head`, and build fingers as 4-vertex `Skin + Subdivision` chains
+> `[WL 0:16:16]`. Keep the head a separate object from the body.
+
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 
 Second source: Nhij Quang, [Blender 3D Quick Modeling Character For Game - Girl#01](https://www.youtube.com/watch?v=mlnR-Eyazh0), Blender 4.2.1 LTS, 1 h 15 min, no narration (music only). Everything here was read off the screen: the key-cast overlay, redo panels, modifier panels and status-bar counts, from 157 study sheets; labels are in `annotations/mlnR-Eyazh0/`. Times marked `NQ` point into that video, not the main course. Use this route instead of the sculpt route when the job is a low-poly game character (box/poly modelled, hand-painted, Mixamo-rigged); see "Two routes" in `SKILL.md`. Values that could not be read are listed as not visible, never guessed. Python blocks marked `# not run in Blender` were not executed.

@@ -660,6 +660,12 @@ realistic head can use 85 mm. For a pose that looks to one side, key from that s
    against it as extra information.
 7. Files saved: the `.blend`, the stills, and the PNG sequence or a note that the sequence was not rendered.
 
+
+> **Anime / VRM avatar route (`anime-vrm-route.md`):** because every shadow tier, rim light, AO band and coloured
+> reflection is painted directly into the 2048 mask stack, keep EEVEE at `View Transform = Standard, Look = None`
+> with unlit / emission-style output (`[WL 4:52:12]`) so scene lamps never double-shade or wash out the painted palette,
+> and collect final meshes + `Armature` into `Export` (`[WL 0:00:07, 14:16:07]`).
+
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 
 Second source: Nhij Quang, [Blender 3D Quick Modeling Character For Game - Girl#01](https://www.youtube.com/watch?v=mlnR-Eyazh0), Blender 4.2.1 LTS, 1 h 15 min, no narration (music only). Everything here was read off the screen: the key-cast overlay, redo panels, modifier panels and status-bar counts, from 157 study sheets; labels are in `annotations/mlnR-Eyazh0/`. Times marked `NQ` point into that video, not the main course. Use this route instead of the sculpt route when the job is a low-poly game character (box/poly modelled, hand-painted, Mixamo-rigged); see "Two routes" in `SKILL.md`. Values that could not be read are listed as not visible, never guessed. Python blocks marked `# not run in Blender` were not executed.

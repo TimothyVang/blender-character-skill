@@ -12,6 +12,7 @@ Four sources:
 | Nhij Quang | low-poly game route | `mlnR-Eyazh0` (1 h 15 min, no narration) | key-cast overlay, redo panels, status bar: 157 sheets, 366 labels |
 | YanSculpts | speed-sculpt route | five videos: two 22-minute timelapses, three narrated Shorts | frames, his narration (Whisper), 252 labels |
 | MRScapsule | anime clay (`anime-clay-planes.md`) | all 48 Shorts on `@MRScapsule` (23 min, music only), in ZBrush | stroke overlay, DynaMesh field, brush shelf, before/after forms: 100 frame grids, 285 labels |
+| Wulong (`@Wulong3D`) | anime / VRM avatar route (`anime-vrm-route.md`) | `duXdjShJlD4` (14 h 33 min silent, 5 fps at 6×) | all 898 one-minute 2×2 sheets read in order: 907 labels |
 
 Kenny Praise's screen habits are already in each stage file under "How the artist works on screen". The other
 three are here.
@@ -150,6 +151,32 @@ Clothes have Mirror (X, Clipping, Merge 0.001 m).
 - Parts that might move (ears, locks, accessories, clothes) stay separate pieces until late.
 - He orbits under the chin and behind the head in almost every Short.
 - He finishes the face bald and zooms out to the whole bust after each detail pass.
+
+
+## Wulong (`@Wulong3D`): Sculpt-workspace cages, Ucupaint masks and VRM/ARKit (anime / VRM route)
+
+**Set-up.** Blender 4.4.0, Solid grey matcap during modelling (`View Transform: Standard`, `Look: None` once painting
+starts), no viewport reference empties on screen, and an empty `Export` collection created at minute zero
+[WL 0:00:07, 4:52:12]. Almost all Sculpt *and* Edit Mode modelling happens inside the **Sculpting** workspace via the
+`Ctrl+Tab` mode pie, `Numpad /` Local View, and Front/Right/Back/Bottom Orthographic views. Default object names
+(`Roundcube`, `Cube.012`, `Cube.014`, `Circle.001`, `NurbsPath.002`) are never renamed; top-level collections (`Hair`,
+`Face`, `Body`, `Cloth`, `Acc`, `Eye`, `Archive`, `Export`) carry the structure [WL 4:22:36].
+
+**Tools, modifiers and add-ons on screen, and their agent equivalents:**
+
+| What Wulong uses | Settings read on screen | Agent equivalent (`anime-vrm-route.md`) |
+|---|---|---|
+| `Add > Mesh > Round Cube` (`Extra Objects`) | Radius 1.0, Division `Corners`, Arc `8` [WL 0:13:17] | `round_cube(name, radius, cuts=8)` (pure `bmesh`, all quads) |
+| Sculpt `Grab` on clay *and* low-poly cages | Strength **0.400**, radius 100–539 px; `Face Sets` auto-masking on crossing cords [WL 0:00:07, 1:43:44] | `sculpt_strokes(brush="grab", strength=0.4)` |
+| `Clay Strips` / `Draw Sharp` / `Crease Polish` / `Inflate` | 0.500 / 0.500 / 0.250–0.320 / 0.500 (flesh squeeze under garters [WL 1:19:45]) | `clay_strips`, `crease`, `inflate` |
+| Low-poly cages (`Cube`, `Circle.001`, `Circle.002`) | `Mirror X` (`Mirror Object = Roundcube`, `Merge 0.001`) -> `Subdivision 1/2` (`UV Smooth: Keep Corners`) -> `Solidify` (`Simple`, `Offset -1`, `Rim Fill`) + `Edge Crease 0.85–1.0` | `lash_cage`, `pleated_skirt_cage`, `bmesh` crease layers |
+| Bevelled 3D NURBS hair & straps | `Path` (3D, Res 12, Twist `Minimum`, `Fill Caps` off) + `BezierCircle` profile, `Alt+S` radius, `Ctrl+T` tilt -> converted to mesh [WL 0:28:11, 3:10:28] | `nurbs_ribbon_to_strip_mesh` |
+| Hardware & cord lattices | `Skin` (`Branch Smoothing 0`) + `Subdivision` for fingers/buckles; `Array (Fit Curve)` + `Curve` for braids; radial `Array` (`Empty` `-120°`) [WL 0:16:16, 1:37:04, 1:52:36] | `exec_python` modifier stacks |
+| Retopo cages (`Cube.012`, `Cube.014`) | `Mirror -> Subdivision 1/2 -> Shrinkwrap (Nearest Surface Point, On Surface)`, baked at Subdiv 1; stocking/lingerie loops built into `Cube.014` [WL 2:07:46, 2:47:18] | `bmesh` + Shrinkwrap bake; tight layers painted on body |
+| **Mio3 UV** (`Gridify`, `Align UVs`, `Checker 2048`) | Squares hair ribbons, cuffs, collar trims, straps into straight columns; `Minimum Stretch` (10 iter) on body/shoes; hand-packed 2048 atlases [WL 3:50:05, 4:11:46] | `gridify_quad_strip` + `bpy.ops.uv.unwrap(method='MINIMUM_STRETCH')` |
+| **Ucupaint 2.3.4** + **Krita** 2048 masks | One `Solid Color` (`Mix` or `Multiply`) + black 2048 `Image` mask per lighting role; `Paint Hard` (`Line` 1–8 px on Gridified strips), `Paint Soft`, `Smear` (**0.600**, spacing 5%); Krita stamps hex tulle, motifs & zipper chains over UV wires [WL 4:57:37, 6:52:30, 8:57:21] | `build_mask_layer_material` + numpy/PIL 2048 mask rasterization |
+| **VRM** (`Add VRM Humanoid`) + **Handy Weight Edit** | 54 humanoid bones (incl. `breast.L/R`) + `Skirt` (`skirt_<col>_<row>`) & `Hair` chains; `Limit = 4`, `Remove = 0.01`; painted while rotating joints in Local Z/X; `cloak_dummy` proxy [WL 13:03:52, 13:08:26, 13:39:24] | `vrm_humanoid_armature`, `add_secondary_chain`, `limit_and_normalize_weights` |
+| **ARKit 52 (`Perfect Sync`)** shape keys | Modelled at `1.0` (`Connected` Smooth Proportional); `Basis` mouth bag; 3D lashes moved inside `eyeBlink*`; `mouthClose` sculpted with `jawOpen = 1.0`; `New Shape From Mix + Mirror Shape Key` [WL 14:07:57–14:32:51] | `ensure_arkit_keys`, `mirror_shape_key_from_mix`, `add_stacked_corrective_key` |
 
 ## 2AM (`@2amgoodnight`): low-poly cage, Grab under Subdivision, relax passes (body cage, any body)
 

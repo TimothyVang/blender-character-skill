@@ -3,7 +3,7 @@
 Teach an AI agent to build a character in Blender from concept pictures, by hand: blockout, sculpt, clothes,
 retopology, UVs, hair, shading, rig, lighting.
 
-Five parts:
+Parts:
 
 | Part | Where | What it does |
 |------|-------|--------------|
@@ -15,6 +15,7 @@ Five parts:
 | Speed-sculpt annotations | `annotations/FGU0ZwYub-0/`, `umF8UhsczO4/`, `huJs2R7JckM/`, `Yq9Dzaw2f1k/`, `ainRAUwXMO4/` | 252 labels from five YanSculpts videos: the D.Va Short (30), two 22-minute timelapses (89 + 73, from 91 study sheets) and the Venom and Spider-Man Shorts (28 + 32, narration transcribed with Whisper), backing `references/speed-sculpt.md`. |
 | Anime clay annotations | `annotations/mrscapsule/` | 285 labels (200 seen, 85 inferred) read off the screens of all 48 MRScapsule Shorts (music only, ZBrush, filmed with a phone), one JSONL per Short, backing `references/anime-clay-planes.md`. |
 | Speed-sculpt recipe | `skill/blender-character/scripts/speed_sculpt.py` | That method as Python: an ordered plan of `blender-live` tool calls (spheres per part, face strokes, eyes before lids, brow/lash strips, hair locks, mask-extract clothes, vertex paint, toon material, rim lights). Tested without Blender in `tests/test_speed_sculpt.py`. |
+| Anime / VRM route annotations | `annotations/duXdjShJlD4/` | 907 labels (789 seen, 118 inferred) across 10 stage JSONL files plus `walkthrough.md`, read from all 898 one-minute 2×2 study sheets of Wulong's 14.5-hour silent *Arcana* build, backing `references/anime-vrm-route.md` and `scripts/anime_vrm_check.py`. |
 | Body cage annotations | `annotations/NO7a5AUef7U/` | 112 labels across 9 chapter JSONL files, read from all 44 one-minute 2×2 study sheets (plus extra frames at every topology step) of 2AM's narrated body-topology video, backing `references/body-cage-topology.md` and `scripts/body_cage_check.py`. |
 
 ## Status
@@ -32,6 +33,13 @@ Five parts:
 
   The result is a posed, painted mannequin, not a likeness: the face and front hair locks are crude until shaped
   against reference pictures. The smoke uses its own bridge port (9891) and never touches an open Blender.
+- **Anime / VRM avatar helpers** (`skill/blender-character/scripts/anime_vrm_check.py`): extracts all 7 Python helper
+  blocks verbatim from `references/anime-vrm-route.md` (`round_cube`, `lash_cage`, `pleated_skirt_cage`,
+  `nurbs_ribbon_to_strip_mesh` + `gridify_quad_strip`, `build_mask_layer_material` + `flatten_mask_layers_to_image`,
+  `vrm_humanoid_armature` + `add_secondary_chain` + `limit_and_normalize_weights` + `weight_hair_ribbon_chain` +
+  `copy_seam_weights`, and `join_face_islands` + `build_eye_look_keys` + `ensure_arkit_keys` +
+  `mirror_shape_key_from_mix` + `add_stacked_corrective_key` + `.glb` skin/morph export) and runs them in headless
+  Blender 4.5.16 (`--background --factory-startup`), 10 of 10 checks passing.
 - **MCP sculpt, 1:1 and review tools:** tested against live Blender 4.5.16 over real MCP stdio
   (`mcp/blender-live/sculpt_smoke.py`, 60 checks passing, including `sculpt_relax`, `fit_outline`, `project_paint`,
   `visual_match`, `orbit_check` and `three_quarter_check`).
@@ -181,6 +189,13 @@ its timestamps are marked `YS`. Only the method is described; the characters and
 only, sculpted in ZBrush); its timestamps are marked `MRS <video id>`. We translated the ZBrush steps to Blender and
 tested the helpers in Blender 4.5.16. The characters are their original creators', and the sculpts and videos are
 MRScapsule's; nothing from the videos is included here.
+
+`references/anime-vrm-route.md` and `annotations/duXdjShJlD4/walkthrough.md` are our own notes on 乌龙's (Wulong,
+[@Wulong3D](https://www.youtube.com/@Wulong3D))
+[[Blender] Original Character Modeling Process [Arcana]](https://www.youtube.com/watch?v=duXdjShJlD4) (14 h 33 min,
+silent, recorded at 5 fps and played back at 6×); timestamps are marked `WL`. Only the workflow is described and
+re-implemented in pure `bpy`; the character *Arcana* and the video are Wulong's, and nothing from the video or its
+frames is included here.
 
 `references/body-cage-topology.md` is our own notes on 2AM's ([@2amgoodnight](https://www.youtube.com/@2amgoodnight))
 [Method Revealed! How to Make Beautiful 3D Bodies Like a Pro](https://www.youtube.com/watch?v=NO7a5AUef7U);

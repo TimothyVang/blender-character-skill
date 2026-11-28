@@ -627,6 +627,15 @@ Anime sculpted hair (clay, not strands): follow `anime-clay-planes.md`, "Hair".
   grooved, front bangs first.
 - Sink each root by its thickness plus 5 mm.
 
+
+Anime / VRM ribbon hair (cards from curves, animatable with bone chains): follow
+`anime-vrm-route.md#3-hair-bevelled-nurbs-ribbons-to-straight-uv-strips-stage-08` (`nurbs_ribbon_to_strip_mesh`).
+- Build bangs, crown/side locks, and long rear locks as 3D NURBS paths bevelled by a flat `BezierCircle` (`Twist:
+  Minimum`, `Fill Caps` off, per-point `radius` and `tilt`) over a subdivided `Sphere` scalp cap with a creased zigzag
+  nape `[WL 0:27:56-0:44:32]`.
+- Convert to clean quad-strip meshes, seam one side edge, and `Gridify` into straight vertical UV columns `[WL 3:50:05]`
+  for 2D strand-line painting and Seam-isolated hair bone weighting.
+
 General: one scalp per region; guides only where they add control; the four steps; masks to keep children where
 the guides are; clump then roughen; split the scalp for a parting; answer the two questions first.
 

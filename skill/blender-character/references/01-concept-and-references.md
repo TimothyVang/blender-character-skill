@@ -461,6 +461,12 @@ as measurable that is really a three-quarter or posed drawing. Having fewer than
 (FRONT plus one side) is not a failure of this stage; report which views can be tested and which cannot.
 The 0.98 target can still be tested independently for each eligible view, but not for missing views.
 
+
+> **Anime / VRM avatar route (`anime-vrm-route.md`):** Wulong works from an off-screen concept (`[WL 0:00:07]`),
+> creates the `Export` collection up front, and drops in a VRM Humanoid armature early as a proportion guide
+> (`[WL 0:14:01]`). When reference pictures are supplied here, still set up `REF_<VIEW>` empties as above so the
+> likeness and clay checks can measure the model.
+
 ## Low-poly game route (second course: Nhij Quang, Girl#01)
 
 Second source: Nhij Quang, [Blender 3D Quick Modeling Character For Game - Girl#01](https://www.youtube.com/watch?v=mlnR-Eyazh0), Blender 4.2.1 LTS, 1 h 15 min, no narration (music only). Everything here was read off the screen: the key-cast overlay, redo panels, modifier panels and status-bar counts, from 157 study sheets; labels are in `annotations/mlnR-Eyazh0/`. Times marked `NQ` point into that video, not the main course. Use this route instead of the sculpt route when the job is a low-poly game character (box/poly modelled, hand-painted, Mixamo-rigged); see "Two routes" in `SKILL.md`. Values that could not be read are listed as not visible, never guessed. Python blocks marked `# not run in Blender` were not executed.

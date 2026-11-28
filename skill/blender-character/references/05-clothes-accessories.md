@@ -584,6 +584,17 @@ Anime figures (`anime-clay-planes.md`, "Body, hands, clothes"), from MRScapsule'
 - Hard accessories are modelled, not sculpted.
 - For print, every garment is a closed shell, so the cuts fall on real seams.
 
+
+Anime / VRM avatars (`anime-vrm-route.md#2-clothes-and-accessories-stage-05`, Wulong):
+- Structured pieces (sailor top, collar, waistband, bows, loafers) stay low-poly cages under `Mirror -> Subdivision
+  1/2 -> Solidify (Simple, Offset -1, Rim Fill)` fitted directly with `grab` (0.4) and sharpened with `Edge Crease
+  0.85–1.0` `[WL 0:47:02-1:12:03]`; knife-pleat skirts start from a zigzag star ring (`pleated_skirt_cage` `[WL 0:49:01]`).
+- Tight layers (stockings, sheer lingerie) are traced into the stage-06 body retopology and painted onto the skin atlas
+  so knees and hips never clip `[WL 2:34:28, 12:34:54]`.
+- Complex puff-sleeve folds can be sculpted on a `Multires 4` proxy first, then traced as a ~350-vert low-poly cage
+  and welded into the shirt `[WL 1:26:19, 1:55:15-2:07:02]`. Buckles use `Skin + Subdivision`; braided cord nets use
+  `Array (Fit Curve) + Curve` `[WL 1:22:53, 1:37:04]`.
+
 General, for any character: tension and compression as the causes of folds; few folds on anything animated;
 shape first, density second, folds last; one object per piece; thickness from `Solidify`, not from modelling
 both sides; garments overlap where one tucks into another; placeholder hair as three or four masses.
