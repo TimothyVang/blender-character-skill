@@ -101,6 +101,9 @@ Needs [uv](https://docs.astral.sh/uv/), Blender 4.5, and for the grabber `yt-dlp
    `goal.enabled` setting): fill in `goals/character-1to1.md`, then
    `omp --goal (Get-Content -Raw goals/character-1to1.md)` in PowerShell, or `/goal` with the text in a session.
    `goals/ghibli-1to1.md` is the filled-in goal that continues the Ghibli run from its current state.
+   `goals/body-cage-ghibli.md` finishes her on the new body cage: topology edits, head and hands joined in, rig
+   test poses, paint, `visual_match` and `orbit_check`, committing each criterion. Start it with
+   `omp --goal (Get-Content -Raw goals/body-cage-ghibli.md)`.
 
 Run the tool checks yourself:
 
