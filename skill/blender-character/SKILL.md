@@ -38,6 +38,25 @@ when you start that stage, not before. Each ends with an exit check; do the chec
   Read `references/speed-sculpt.md` instead of stages 02 to 09. `scripts/speed_sculpt.py` writes the
   whole method as an ordered list of tool calls. Its exit checks are stage 11's, plus the likeness checks.
 
+- **Body cage, for any character body, on any route** (2AM `@2amgoodnight`, `NO7a5AUef7U`; learned from
+  HoYoverse gacha bodies, but the method is general): use it whenever a body must be rigged or animated and needs
+  clean, light, deformation-ready topology. That covers male or female, realistic or stylized, slim, heavy or
+  muscular, and humanoid creatures.
+  - On the sculpt route it gives the torso and limbs for stage 02 and a ready body retopology for stage 06.
+  - On the anime / VRM route it replaces the Round Cube body start.
+  - On the low-poly route it is a denser, smoother body.
+
+  The method:
+  - Build a minimal mirrored cage: pelvis with a crotch gusset, 12-around torso rings, sockets opened by deleting
+    one vertex, a 45° shoulder cap, and an optional radial breast cap. `RINGS_FEMALE` and `RINGS_MALE` are given;
+    write your own ring table from the references for any other body.
+  - Shape it with Grab under an unapplied `Subdivision 1`, then apply it **once** and re-mirror.
+  - Edit the topology by hand: knife, dissolve, triangle terminations only where little bends, isolated relax.
+  - Extrude the 12-vertex arm and 16-vertex leg rings with one loop per contour, bridge hands and feet with
+    matching counts, and fix posture with Linear proportional editing.
+  Read `references/body-cage-topology.md`; `scripts/body_cage_check.py` runs its helpers in headless Blender on a
+  female and a male body.
+
 ## How the artists use Blender, and learning from more videos
 
 - `references/how-they-use-blender.md`: how each artist drives the program, each with the matching tool call or
@@ -47,6 +66,8 @@ when you start that stage, not before. Each ends with an exit check; do the chec
     ink, toon material and lights;
   - MRScapsule (ZBrush, anime figures): planar cuts, DynaMesh raised by stage, Mask + Gizmo moves, low-poly lock
     strips, each with its Blender equivalent.
+  - 2AM: Auto Mirror + LoopTools in Edit Mode, Grab under a live Subdivision, Quick Favorites relax passes,
+    Linear Connected proportional editing.
 
   Read it with the route you are on.
 - `references/anime-clay-planes.md`: how to sculpt anime, manga or chibi clay, from MRScapsule's 48 Shorts. It

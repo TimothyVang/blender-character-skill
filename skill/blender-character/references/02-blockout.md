@@ -9,6 +9,11 @@ upper leg, lower leg, foot, shoulder, upper arm, lower arm, hand), standing in a
 and outline of the concept and no detail. Neighbouring parts overlap and flow into each other. No clothes, hair,
 face features or fingers yet.
 
+**Body cage alternative.** For a body that will be rigged, the torso and limbs can come from one mirrored cage
+instead of separate parts: `body-cage-topology.md` (2AM). It works for any body type, from its own ring table. Build
+it, shape it with Grab under a live Subdivision against the references, and measure it the same way. The head,
+hands and feet stay separate parts as below. Its loops then carry through to stage 06.
+
 ## Starting state
 
 - Stage 01 is finished: the ratio list exists, and `REF_<VIEW>` empties are in the scene at one shared `height`

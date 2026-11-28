@@ -15,6 +15,7 @@ Five parts:
 | Speed-sculpt annotations | `annotations/FGU0ZwYub-0/`, `umF8UhsczO4/`, `huJs2R7JckM/`, `Yq9Dzaw2f1k/`, `ainRAUwXMO4/` | 252 labels from five YanSculpts videos: the D.Va Short (30), two 22-minute timelapses (89 + 73, from 91 study sheets) and the Venom and Spider-Man Shorts (28 + 32, narration transcribed with Whisper), backing `references/speed-sculpt.md`. |
 | Anime clay annotations | `annotations/mrscapsule/` | 285 labels (200 seen, 85 inferred) read off the screens of all 48 MRScapsule Shorts (music only, ZBrush, filmed with a phone), one JSONL per Short, backing `references/anime-clay-planes.md`. |
 | Speed-sculpt recipe | `skill/blender-character/scripts/speed_sculpt.py` | That method as Python: an ordered plan of `blender-live` tool calls (spheres per part, face strokes, eyes before lids, brow/lash strips, hair locks, mask-extract clothes, vertex paint, toon material, rim lights). Tested without Blender in `tests/test_speed_sculpt.py`. |
+| Body cage annotations | `annotations/NO7a5AUef7U/` | 112 labels across 9 chapter JSONL files, read from all 44 one-minute 2×2 study sheets (plus extra frames at every topology step) of 2AM's narrated body-topology video, backing `references/body-cage-topology.md` and `scripts/body_cage_check.py`. |
 
 ## Status
 
@@ -36,6 +37,18 @@ Five parts:
   `visual_match`, `orbit_check` and `three_quarter_check`).
 - **Outline and pixel measuring, projection helpers, MCP contracts, and course/sheet tools:** tested without Blender
   (`tests/`, 62 tests passing).
+- **Body cage helpers** (`skill/blender-character/scripts/body_cage_check.py`): runs the 3 Python helper blocks of
+  `references/body-cage-topology.md` verbatim in headless Blender 4.5.16 (`--background --factory-startup`). It
+  builds a female body end to end and a male body (`RINGS_MALE`, no breast step) through the apply and limbs.
+  8 of 8 checks pass:
+  - one-triangle cage under unapplied Mirror + Subdivision 1;
+  - the apply keeps the evaluated mesh and leaves 12 / 16-vertex arm and leg rings;
+  - all-quad contour limbs;
+  - isolated relax back toward the surface with the border pinned;
+  - flatten and circle loops;
+  - Linear Connected pelvic tilt;
+  - matching-ring bridge that refuses unequal rings;
+  - the same rules on the male table.
 - **Skill stage files (Stages 01–11 E2E proof):** executed end to end in live Blender 4.5.16 through the `blender-live` MCP server from a real front concept image (`character_01_refs.blend` through `character_11_final.blend`): 13 blockout parts, sculpted face/body (`BLK_head` `symmetry_error=0.000385`, `symmetry_p95_error=0.001598`, `symmetry_max_error=0.004978`), clothes/cloak/hair/goggles, manifold retopo (`body_retopo` 6,060 faces, `non_manifold_edges=0`), 13 UV-unwrapped meshes, `hair_scalp` + 710 hair curves, 15 shaded renderables, Rigify 918-bone rig (`0` unweighted body vertices, `0.4618 m` verified pose deformation), and Cycles studio renders.
   - **Likeness measurement (`outline_match`, `threshold=0.98`):** `FRONT` measured `0.9055` IoU (`failed` at the strict `0.98` target; remaining gap comes from the reference's studio floor cast shadow, inter-boot shadow, and fine hair/cuff differences). `BACK`, `LEFT`, `RIGHT`, and `TOP` were `not_run` ("looked at, not measured", no reference pictures for those views).
   - **Limitations:** retopology in the scripted E2E run used voxel/clean-mesh lowpoly proxies rather than hand-placed edge-loop patches; hitting `>= 0.98` across multiple views still requires multi-view clean-cutout references and iterative sculpting/fitting. Bpy snippets in stage files carry explicit verification markers for Blender 4.5.16.
@@ -168,3 +181,9 @@ its timestamps are marked `YS`. Only the method is described; the characters and
 only, sculpted in ZBrush); its timestamps are marked `MRS <video id>`. We translated the ZBrush steps to Blender and
 tested the helpers in Blender 4.5.16. The characters are their original creators', and the sculpts and videos are
 MRScapsule's; nothing from the videos is included here.
+
+`references/body-cage-topology.md` is our own notes on 2AM's ([@2amgoodnight](https://www.youtube.com/@2amgoodnight))
+[Method Revealed! How to Make Beautiful 3D Bodies Like a Pro](https://www.youtube.com/watch?v=NO7a5AUef7U);
+timestamps are marked `2AM`. The video studies HoYoverse gacha bodies; the notes generalise the method to any
+character body. The cage helpers are our own `bpy` re-implementation, not the artist's file, and nothing from the
+video is included here.

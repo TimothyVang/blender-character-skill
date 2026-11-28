@@ -12,6 +12,10 @@ faces nobody sees, small faces hidden under the belt and collar, picked in X-ray
 1,705 to 1,622 faces [NQ 00:53:14 to 00:54:51], read from the status bar; the delete itself is not shown, only the
 falling count.
 
+When the body started as the cage in `body-cage-topology.md`, the body already has its final loops after that
+file's stage 4. Shrinkwrap that mesh (`Nearest Surface Point`) onto the detailed body sculpt instead of retopologizing
+the body again, and keep its loop layout for the clothes below.
+
 ## Goal
 
 Every part of the character exists a second time as a light, all-quad mesh whose edge loops follow the way the part

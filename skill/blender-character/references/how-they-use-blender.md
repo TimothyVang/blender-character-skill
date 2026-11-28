@@ -151,6 +151,40 @@ Clothes have Mirror (X, Clipping, Merge 0.001 m).
 - He orbits under the chin and behind the head in almost every Short.
 - He finishes the face bald and zooms out to the whole bust after each detail pass.
 
+## 2AM (`@2amgoodnight`): low-poly cage, Grab under Subdivision, relax passes (body cage, any body)
+
+**Set-up.** Blender 4.x with two add-ons in the Edit tab of the N-panel: **Auto Mirror** (X, Negative, Cut and
+Mirror, Use Clip) and **LoopTools**. A key-cast overlay is on, and the viewport statistics overlay stays on the whole
+time, so the face count is always visible. Every checkpoint is a new object in the outliner (`Step 001 | Pelvis Box`,
+`Step 002 | Subdiv Mod, Torso`, ... `5. Apply Subdiv + Body Detail`, `6. Legs & Arms`), and the earlier ones are
+hidden. Front and side reference images sit beside the mesh `[2AM 01:44, 20:44]`.
+
+**Tools on screen, and their agent equivalents:**
+
+| What 2AM uses | Settings read on screen | Agent equivalent (`body-cage-topology.md`) |
+|---|---|---|
+| Mirror modifier from Auto Mirror | X, Clipping on, Merge 0.001 m; Clipping off only while extruding the breast from a loop touching the centre `[2AM 02:12, 11:26]` | `ob.modifiers.new("Mirror", "MIRROR")`, `use_clip=True` |
+| `Ctrl+R` Loop Cut | 4 cuts on the torso, 1 elsewhere; Smoothness 0, Falloff Inverse Square, Correct UVs `[2AM 08:00, 20:44]` | `extrude_rings` (a ring per contour) or `bmesh.ops.subdivide_edgering` |
+| `F` + split edge + `F` | The fill that turns a 7-vertex half ring into the 5-vertex neck, caps the shoulder, and closes the breast radially `[2AM 08:18, 09:55, 11:43]` | `bm.faces.new` quads as in `body_cage` |
+| Delete one vertex | Opens the 8-vertex shoulder socket and breast loops `[2AM 08:56, 11:17]` | `bmesh.ops.delete(bm, geom=[v], context="VERTS")` |
+| LoopTools Circle / Relax | Circle: Best Fit, Flatten, Regular. Relax: Cubic, 1 iteration, Regular, repeated 10–18× on a hidden-around region (`Shift+H`) `[2AM 05:09, 16:07, 21:56]` | `circle_loop`, `relax_region` |
+| Sculpt `Grab` (Pose brush for limb angles) | Strength **0.400**, radius 63–225 px; small radius near the seam `[2AM 06:51, 21:24]` | `sculpt_strokes(brush="grab", strength=0.4)` |
+| Subdivision Surface | Catmull-Clark, 1 / 2, Optimal Display, under Mirror; applied once, top to bottom `[2AM 06:51, 13:19]` | `apply_stack_and_remirror` |
+| Knife `K`, Dissolve Vertices, `M > At Center`, Mark Sharp | Stage 4 topology edits `[2AM 14:06-19:31]` | `connect_verts`, `dissolve_verts`, `pointmerge`, `edge.smooth = False` |
+| Proportional editing `O` | Linear, Connected Only, size 0.29–0.62 m (scroll wheel); rotate −3° for pelvic tilt `[2AM 20:44, 25:03]` | `proportional_transform` |
+| `Ctrl+J` + Bridge Edge Loops | Wrist rings 12 + 12 vertices `[2AM 23:00]` | `bridge_matching_loops` |
+
+**Habits.**
+- **Phased modelling.** He shapes at the lowest density that can hold the shape, and adds loops only for a contour
+  he is about to shape.
+- **Big changes are select-and-scale** while the cage is small (Scale Z 0.938 on the torso), and **proportional
+  editing** once it is dense, so the topology stays clean.
+- **Every view.** He orbits to front, side, **top and bottom**, so one view does not bias the shape.
+- **Isolate before relaxing.** `Shift+H`, relax each region across and along, then `Alt+H`.
+- **Triangles are tolerated** where little bends. N-gons are not.
+- **He admits mistakes on screen** ("retention baiting with bad topo") and fixes them a few minutes later
+  `[2AM 17:45, 19:15]`. Reading `topology_report` after every pass catches the same detours.
+
 ## What carries over to an agent
 
 - Brush *strengths* from the videos are used as given in `scripts/speed_sculpt.py`. Brush *radii* in px depend on
