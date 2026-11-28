@@ -74,8 +74,9 @@ when you start that stage, not before. Each ends with an exit check; do the chec
 
   Read `references/body-cage-topology.md`; `scripts/body_cage_check.py` runs its helpers in headless Blender on a
   female and a male body. Live on the repository's Ghibli girl, a measured 1,159-vertex cage replaced her
-  142k-vertex body: LEFT outline 0.981 passed, FRONT 0.979 stalled just under 0.98, and a 70° knee bend gave no
-  collapsed faces.
+  142k-vertex body, and the outline stayed passed: FRONT 0.9807, LEFT 0.9813. Getting FRONT over 0.98 took
+  grab strokes planned from the `outline_match` overlay with `scripts/outline_grab_plan.py`, after `fit_outline`
+  stalled at 0.979. A 70° knee bend gave no collapsed faces.
 - **Creature and monster route, for any non-humanoid animal, beast or monster** (AnotherDude: learned from three
   *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance
   Painter 7.1.0, **but every technique is general across creatures**—quadrupeds, dragons, beasts, reptiles, amphibians,

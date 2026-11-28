@@ -61,8 +61,10 @@ Parts:
   - measuring an existing body: a known cage read back to 5e-9 H, a culled band filled in, leg radii within 6 %.
 
   Live test: in a GUI Blender over real MCP stdio, a measured body cage (1,159 verts) replaced the Ghibli girl's
-  142,130-vert body under her own clothes, head and hands. After 14 `fit_outline` rounds, LEFT passed at 0.9813
-  and FRONT stalled at 0.9791 (the old body measured 0.9832 / 0.9837). The mesh had 0 n-gons, 0 non-manifold
+  142,130-vert body under her own clothes, head and hands. After 14 `fit_outline` rounds FRONT stalled at 0.9791.
+  Grab strokes planned from the overlay (`scripts/outline_grab_plan.py`, tested in `tests/test_outline_grab_plan.py`)
+  then took FRONT to **0.9807**, passing; LEFT stayed **0.9813**, passing. The old body measured 0.9832 / 0.9837.
+  Both views held after saving and reopening `ghibli_cage_04_grab.blend`. The mesh had 0 n-gons, 0 non-manifold
   edges and 0 flipped edges, and a 70° knee bend gave no collapsed faces. See the end of
   `references/body-cage-topology.md`.
 - **Creature / paleoart & monster helpers** (`skill/blender-character/scripts/creature_route_check.py`): extracts all 7

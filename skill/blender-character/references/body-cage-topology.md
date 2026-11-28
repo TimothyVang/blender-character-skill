@@ -914,6 +914,17 @@ leg. All measuring helpers cut exact cross-sections through the mesh's edges.
    clothes get warped with the body. Stop when a view is flat for two rounds. With the standard rings, strength 1.0
    and max_px 12 gained only 0.002 more (to 0.979). With denser rings (20 leg, 14 arm) the same settings made FRONT
    fall from 0.977 to 0.955.
+7. **Finish with grab strokes.** When `fit_outline` is flat, plan grabs from the `outline_match` overlay with
+   `scripts/outline_grab_plan.py`, which runs in the MCP client with no Blender needed. Its `geom_code(object, also)`
+   is the `exec_python` code that returns the world box and the vertices.
+   - First `vertex_grabs`: one grab per vertex on the outline, from the model's edge to the picture's in its pixel
+     row, at gain 0.9, then 0.45.
+   - Then `sliver_grabs`: one grab per 6 rows of each red or blue sliver, started between vertices, radius
+     0.025 m, at gain 0.375. Gain 1.5 and 0.75 overshot: 0.974 and 0.979.
+   - Snapshot the vertices before each round. Keep the round only if the view rises and every gated view still
+     passes; otherwise restore and halve the gain.
+   - The overlay's white "FRONT iou ..." label counts as model pixels and shifts the pixel-to-world frame. The
+     planner masks it; do the same if you read the overlay yourself.
 
 Never centre the crotch or neck from filled-in rings. Shifting them by the centre of the interpolated top rings
 dropped the start to FRONT 0.948, and LEFT failed at 0.980. Measure them from a real section.
@@ -925,24 +936,29 @@ pictures). It ran in a live GUI Blender 4.5.16 over the `blender-live` MCP serve
 boots, and her own head and hands as a cut-out stand-in. Her old body (`body_retopo`, 142,130 verts) was replaced by
 a measured body cage:
 
-| | Old body (`body_retopo`) | Body cage after 14 fit rounds |
+| | Old body (`body_retopo`) | Body cage: 14 fit rounds + 4 kept grab rounds |
 |---|---|---|
 | Vertices (mirrored) | 142,130 | **1,159** (703 at the cage) |
-| FRONT outline IoU (gate 0.98) | 0.9832 passed | **0.9791 failed**, flat for 4 rounds |
+| FRONT outline IoU (gate 0.98) | 0.9832 passed | **0.9807 passed** (0.9791 after the fit rounds) |
 | LEFT outline IoU | 0.9837 passed | **0.9813 passed** |
 | n-gons / non-manifold / flipped edges | n/a | 0 / 0 / 0 |
 | Knee bent 70° on automatic weights | n/a | 0 faces collapsed below 25 %, 0 stretched past 3× |
 
-- **Where FRONT stalls:** 235 more error pixels than the old body, as 1-pixel slivers along the inner arms under
-  the sleeves and the inner legs. The 12- and 16-vertex rings, moved only by the picture-plane warp, do not follow
-  the drawn edge exactly.
-- **What is left to try:** sculpt those edges by hand (`sculpt_strokes` `grab`, small radius) before calling the
-  view stalled.
+- **The gap after `fit_outline`:** FRONT stalled at 0.9791, with 235 more error pixels than the old body. They were
+  1-pixel slivers along the inner arms under the sleeves and the inner legs. The picture-plane warp averages a thin
+  limb's two edges together, so it cannot move them apart.
+- **The grab finish:**
+  - `vertex_grabs` took FRONT from 0.9791 to 0.9798 (28 strokes) and later 0.9803 (15 strokes at gain 0.45).
+  - `sliver_grabs` at gain 0.375 took it to 0.9801 and then 0.9807 (110 to 118 strokes).
+  - LEFT stayed at 0.9813 throughout.
+  - Saved as `ghibli_cage_04_grab.blend`, reopened, and measured again: FRONT 0.9807 and LEFT 0.9813, both passed.
+    `topology_report` still clean, and the knee bend still clean.
 - **The old body's state:** it was culled under the shirt and sleeves (no surface from z 1.23 to 1.30 m, no upper
   arm). Two torso rings and the upper-arm sections were interpolated.
-- **What the test shows:** the method works on an existing character, and its likeness gate is a hand-finishing
-  step, not automatic.
-- **Scripts:** the test is in `.scratch/body-cage-live/` (`b_build.py`, `f_final.py`, `mcpcall.py`, git-ignored).
+- **What the test shows:** the method works on an existing character. Measuring and `fit_outline` get within 0.001
+  of the gate, and edge-by-edge grab strokes close it.
+- **Scripts:** the test is in `.scratch/body-cage-live/` (`b_build.py`, `f_final.py`, `grab_loop.py`,
+  `mcpcall.py`; git-ignored).
 - **Running it:** start Blender yourself with the bridge (`blender.exe file.blend --python
   mcp/blender-live/bridge.py`, `BLENDER_LIVE_PORT` set). A Blender started by `blender_launch` from a `uv run`
   client is killed when that client exits.
