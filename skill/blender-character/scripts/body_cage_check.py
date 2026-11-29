@@ -76,7 +76,6 @@ def main() -> None:
         m_tris == 1 and rep_m["ngons"] == 0 and rep_m["non_manifold"] == 0 and rep_m["poles_6plus"] == []
         and m_rings == [12, 16] and rep_ml["ngons"] == 0 and rep_ml["non_manifold"] == 0 and rep_ml["tris"] == 0
     )
-
     # 0b. Measuring an existing body: a known cage read back exactly, a culled band filled in, a limb profile
     probe = ns["body_cage"](name="Probe", H=1.8, rings=ns["RINGS_MALE"], breasts=False, neck_r=.037)
     probe.modifiers.remove(probe.modifiers["Subdivision"])
@@ -105,6 +104,16 @@ def main() -> None:
         and abs(rows2[1][1] - (rows2[0][1] + rows2[2][1]) / 2) < 1e-6
         and pfill == [] and prof_err < 0.12
     )
+    # 0a. Stage 4 & 7 topology edits on the male half-mesh (with Mirror): hip 5-pole cut, butt + knee + armpit loops
+    ed_m = ns["apply_body_topology_edits"](male, H=1.8)
+    rep_mt = ns["topology_report"](male)
+    counts["male_topo_edits"] = {"summary": ed_m, "verts": rep_mt["verts"], "tris": rep_mt["tris"], "tri_z": rep_mt["tri_z"]}
+    checks["stage4_7_topology_edits"] = (
+        ed_m["armpit_loops"] == 1 and ed_m["knee_loops"] == 2 and ed_m["hip_cuts"] == 1 and ed_m["butt_sides"] == 1
+        and rep_mt["ngons"] == 0 and rep_mt["non_manifold"] == 0 and rep_mt["poles_6plus"] == []
+        and rep_mt["tris"] == 10 and all(0.20 * 1.8 < z < 0.60 * 1.8 for z in rep_mt["tri_z"])
+    )
+
     male.location.x = 1.4  # beside the female body in the front render
 
     # 1. Cage: one half, quads + the one crotch triangle, unapplied Mirror (clip) + Subdivision 1/2

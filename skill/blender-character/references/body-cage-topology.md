@@ -238,7 +238,7 @@ Now the subdivided half mesh is edited to match the HoYo flow. In order:
 | Delete > Dissolve Vertices | `bmesh.ops.dissolve_verts(bm, verts=[...])` |
 | Dissolve Edges (the two diagonals) | `bmesh.ops.dissolve_edges(bm, edges=[...], use_verts=True)` |
 | `M > At Center` | `bmesh.ops.pointmerge(bm, verts=[a, b], merge_co=(a.co + b.co) / 2)` |
-| Loop cut + Edge Slide | `bmesh.ops.subdivide_edgering(bm, edges=ring_edges, cuts=1)`, then move the new loop |
+| Loop cut + Edge Slide | `bmesh.utils.edge_split(e, v, 0.5)` around the ring + `bmesh.ops.connect_verts` (`bmesh.ops.bisect_edges` invalidates held `BMVert` references across splits in 4.5); see `apply_body_topology_edits` |
 | Mark Sharp | `edge.smooth = False` |
 | Hide others + LoopTools Relax across and along | `relax_region(bm, verts)` (border pinned, snapped to the surface) |
 | LoopTools Circle | `circle_loop(verts)` |
@@ -448,18 +448,24 @@ def section(V, E, point, normal):
     """Exact cross-section: where every edge crosses the plane, plus vertices lying on it. Slicing vertices in a
     thin band misses rows on a retopologized mesh (its loops are centimetres apart); edges always cross."""
     s = (V - np.asarray(point, float)) @ np.asarray(normal, float)
+    on = np.abs(s) < 1e-9
+    s[on] = 0.0  # an edge touching an on-plane vertex must not also fire (a * b) < 0 from float rounding
     a, b = s[E[:, 0]], s[E[:, 1]]
     k = (a * b) < 0
     t = a[k] / (a[k] - b[k])
-    return np.vstack([V[E[k, 0]] + (V[E[k, 1]] - V[E[k, 0]]) * t[:, None], V[np.abs(s) < 1e-9]])
+    return np.vstack([V[E[k, 0]] + (V[E[k, 1]] - V[E[k, 0]]) * t[:, None], V[on]])
 
 
 def own_contour(pts, start, link):
     """The points of a cross-section connected to pts[start] through neighbours closer than `link` (metres), or
     1.5 x the section's typical point spacing on a low-poly mesh: one part's outline, not the arm or leg beside it."""
     dd = np.linalg.norm(pts[:, None] - pts[None], axis=2)
+    dd[dd < 1e-6] = np.inf  # ignore coincident seam/on-plane duplicates so the median is real chord spacing
+    step = dd.min(1)
+    finite = step[np.isfinite(step)]
+    reach = max(link, 1.5 * float(np.median(finite)) if len(finite) else 0.0)
+    dd = np.linalg.norm(pts[:, None] - pts[None], axis=2)
     np.fill_diagonal(dd, np.inf)
-    reach = max(link, 1.5 * float(np.median(dd.min(1))))
     keep = np.zeros(len(pts), bool)
     keep[start] = True
     front = keep.copy()
@@ -761,7 +767,7 @@ def placeholder_mitten(bm, wrist, axis, H=1.7, length=.10):
 ```
 
 ```python
-# verified in 4.5.16 background: isolated relax, flatten loop, proportional transform, topology report [2AM 15:52-25:50]
+# verified in 4.5.16 background and live: isolated relax, flatten loop, proportional transform, stage 4/7 topology edits, topology report [2AM 13:33-25:50]
 def relax_region(bm, verts, iterations=10, factor=0.5, eps=1e-6):
     """Isolate the region (Shift+H) and LoopTools Relax it across and along [2AM 16:07, 18:41, 21:56]: Laplacian
     steps with the region's border pinned, each step snapped back onto the surface as it was before."""
@@ -859,6 +865,213 @@ def topology_report(ob):
     bm.free()
     ob.evaluated_get(dg).to_mesh_clear()
     return rep
+
+
+def walk_tube_rings(bm, loop):
+    """Walk closed all-quad rings inward along a limb or neck tube from an ordered closed boundary loop. Stops
+    before a cap or socket transition where the ring ceases to be a closed n-cycle."""
+    ring = list(loop)
+    n = len(ring)
+    rings, used = [ring], set()
+    while True:
+        edges = [bm.edges.get((ring[i], ring[(i + 1) % n])) for i in range(n)]
+        if any(e is None for e in edges):
+            break
+        faces = []
+        for e in edges:
+            cand = [f for f in e.link_faces if f not in used]
+            if len(cand) != 1 or len(cand[0].verts) != 4:
+                faces = None
+                break
+            faces.append(cand[0])
+        if faces is None or len(set(faces)) != n:
+            break
+        used.update(faces)
+        nxt = []
+        for i, f in enumerate(faces):
+            v0, v1 = ring[i], ring[(i + 1) % n]
+            nb = [e.other_vert(v0) for e in v0.link_edges if f in e.link_faces and e.other_vert(v0) is not v1]
+            if len(nb) != 1:
+                nxt = None
+                break
+            nxt.append(nb[0])
+        if nxt is None or len(set(nxt)) != n or any(bm.edges.get((nxt[i], nxt[(i + 1) % n])) is None for i in range(n)):
+            break
+        rings.append(nxt)
+        ring = nxt
+    return rings
+
+
+def _closed_limb_loops(bm, eps=1e-6):
+    seam = lambda v: abs(v.co.x) < eps
+    has_seam_boundary = sum(1 for e in bm.edges if e.is_boundary and seam(e.verts[0]) and seam(e.verts[1])) > 6
+    edges = {e for e in bm.edges if e.is_boundary and not (has_seam_boundary and seam(e.verts[0]) and seam(e.verts[1]))}
+    out = []
+    while edges:
+        chain = list(edges.pop().verts)
+        for at_end in (True, False):
+            while chain[0] is not chain[-1]:
+                tip = chain[-1] if at_end else chain[0]
+                nxt = next((e for e in tip.link_edges if e in edges), None)
+                if nxt is None:
+                    break
+                edges.discard(nxt)
+                chain.insert(len(chain) if at_end else 0, nxt.other_vert(tip))
+        if chain[0] is chain[-1] and len(chain) - 1 in (12, 16):
+            out.append(chain[:-1])
+    return out
+
+
+def _subdivide_ring_strip(bm, ring_a, ring_b):
+    n = len(ring_a)
+    edges = [bm.edges.get((ring_a[i], ring_b[i])) for i in range(n)]
+    mids = [bmesh.utils.edge_split(e, ring_a[i], 0.5)[1] for i, e in enumerate(edges)]
+    for i in range(n):
+        bmesh.ops.connect_verts(bm, verts=[mids[i], mids[(i + 1) % n]])
+    return mids
+
+
+def _add_knee_front_loop(bm, ring_bot, ring_top, anchor_to_bot=True, rear_keep=5):
+    n = len(ring_bot)
+    ym = np.array([(ring_bot[i].co.y + ring_top[i].co.y) * 0.5 for i in range(n)])
+    best_s = max(range(n), key=lambda s: sum(ym[(s + k) % n] for k in range(rear_keep)))
+    rear = {(best_s + k) % n for k in range(rear_keep)}
+    front_idxs = [i for i in range(n) if i not in rear]
+    edges = [bm.edges.get((ring_bot[i], ring_top[i])) for i in front_idxs]
+    mids = {i: bmesh.utils.edge_split(e, ring_bot[i], 0.5)[1] for i, e in zip(front_idxs, edges)}
+    for i in range(n):
+        j = (i + 1) % n
+        if i in mids and j in mids:
+            bmesh.ops.connect_verts(bm, verts=[mids[i], mids[j]])
+        elif (i in mids) != (j in mids):
+            i_mid = i if i in mids else j
+            i_rear = j if i in mids else i
+            target = ring_bot[i_rear] if anchor_to_bot else ring_top[i_rear]
+            bmesh.ops.connect_verts(bm, verts=[mids[i_mid], target])
+    return list(mids.values())
+
+
+def _cut_hip_poles(bm, H):
+    cut_count = 0
+    for sx in (+1.0, -1.0):
+        cands = []
+        for v in bm.verts:
+            if v.is_boundary or len(v.link_edges) != 5:
+                continue
+            if not (0.015 * H < sx * v.co.x < 0.09 * H and v.co.y < -0.02 * H and 0.42 * H < v.co.z < 0.62 * H):
+                continue
+            tri_quads = [f for f in v.link_faces if len(f.verts) == 4
+                         and any(len(u.link_edges) == 3 and not u.is_boundary for u in f.verts)]
+            if len(tri_quads) == 1:
+                cands.append((v, tri_quads[0]))
+        if not cands:
+            continue
+        v_pole, fq = cands[0]
+        fq_nbs = [e.other_vert(v_pole) for e in v_pole.link_edges if fq in e.link_faces]
+        v_down_in = min(fq_nbs, key=lambda u: abs(u.co.x))
+        f_in_low = next(f for f in v_pole.link_faces if f is not fq and v_down_in in f.verts)
+        v_in = next(e.other_vert(v_pole) for e in v_pole.link_edges if f_in_low in e.link_faces and e.other_vert(v_pole) is not v_down_in)
+        e_pole_in = bm.edges.get((v_pole, v_in))
+        f_belly = next(f for f in e_pole_in.link_faces if f is not f_in_low)
+        v_belly = next(u for u in f_belly.verts if u not in (v_pole, v_in) and bm.edges.get((u, v_in)) is not None)
+        bmesh.ops.dissolve_edges(bm, edges=[e_pole_in], use_verts=False)
+        bmesh.ops.connect_verts(bm, verts=[v_down_in, v_belly])
+        cut_count += 1
+    return cut_count
+
+
+def _add_butt_support_loop(bm, H):
+    butt5 = [v for v in bm.verts if not v.is_boundary and len(v.link_edges) == 5
+             and 0.015 * H < v.co.x < 0.07 * H and v.co.y > -0.005 * H and 0.40 * H < v.co.z < 0.56 * H]
+    if not butt5:
+        return 0
+    z_ref = butt5[0].co.z + 0.012 * H
+    seam_edges = [e for e in bm.edges if abs(e.verts[0].co.x) < 1e-4 and abs(e.verts[1].co.x) < 1e-4
+                  and (e.verts[0].co.y + e.verts[1].co.y) * 0.5 > 0.005 * H
+                  and 0.42 * H < (e.verts[0].co.z + e.verts[1].co.z) * 0.5 < 0.58 * H]
+    e_seam = min(seam_edges, key=lambda e: abs((e.verts[0].co.z + e.verts[1].co.z) * 0.5 - z_ref))
+
+    def walk_side(sx):
+        edges, used, cur = [e_seam], set(), e_seam
+        for _ in range(5):
+            cand = [f for f in cur.link_faces if f not in used and len(f.verts) == 4
+                    and sx * f.calc_center_median().x > 0]
+            if len(cand) != 1:
+                break
+            f = cand[0]
+            used.add(f)
+            opp = next(e for e in f.edges if not set(e.verts) & set(cur.verts))
+            edges.append((f, opp))
+            cur = opp
+        return edges
+
+    sides = [s for sx in (+1.0, -1.0) for s in [walk_side(sx)] if len(s) == 6]
+    if not sides:
+        return 0
+    m0 = bmesh.utils.edge_split(e_seam, e_seam.verts[0], 0.5)[1]
+    crease_verts = []
+    for side in sides:
+        prev_m = m0
+        for step in range(4):
+            _f, opp = side[step + 1]
+            m = bmesh.utils.edge_split(opp, opp.verts[0], 0.5)[1]
+            bmesh.ops.connect_verts(bm, verts=[prev_m, m])
+            if step < 3:
+                crease_verts.append(m)
+            prev_m = m
+        _f_hip, opp_hip = side[5]
+        v_outer_top = max(opp_hip.verts, key=lambda u: u.co.z)
+        bmesh.ops.connect_verts(bm, verts=[prev_m, v_outer_top])
+    for v in crease_verts:
+        v.co.y -= 0.0010 * H
+    zc = m0.co.z
+    for sx in (+1.0, -1.0):
+        cheek = [v for v in bm.verts if sx * v.co.x > 0.004 * H and sx * v.co.x < 0.075 * H
+                 and v.co.y > 0.008 * H and zc + 0.003 * H < v.co.z < zc + 0.055 * H]
+        if len(cheek) >= 6:
+            relax_region(bm, cheek, iterations=6, factor=0.4)
+    return len(sides)
+
+
+def apply_body_topology_edits(ob, H=None):
+    """Run 2AM's Stage 4 & Stage 7 topology edits on a body cage (half-mesh with Mirror or full applied mesh):
+    flatten lower-calf and thigh shaft loops [2AM 24:27], add armpit loop [2AM 18:19, 23:56], add knee loops dense
+    in front and merged into back-of-knee triangles [2AM 23:24], cut the front-hip 5-poles so diagonal hip flow
+    continues [2AM 13:33, 14:06], and add the under-buttock crease loop terminated in a hip-side triangle + cheek
+    relax [2AM 14:28-16:49]. Leaves 0 n-gons and 0 6-poles."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    if H is None:
+        H = max(v.co.z for v in bm.verts) / 0.85
+    leg_tubes, arm_tubes = [], []
+    for lp in _closed_limb_loops(bm):
+        mz = sum(v.co.z for v in lp) / len(lp)
+        mx = abs(sum(v.co.x for v in lp) / len(lp))
+        if len(lp) == 16 and mz < 0.35 * H:
+            leg_tubes.append(walk_tube_rings(bm, lp))
+        elif len(lp) == 12 and mx > 0.08 * H:
+            arm_tubes.append(walk_tube_rings(bm, lp))
+    flattened = [round(flatten_loop(rings[i], factor=1.0), 5)
+                 for rings in leg_tubes for i in (1, 2, 7, 8, 9) if i < len(rings) - 3]
+    armpit_loops = sum(1 for rings in arm_tubes if len(rings) >= 3 and _subdivide_ring_strip(bm, rings[-2], rings[-1]))
+    knee_loops = 0
+    for rings in leg_tubes:
+        if len(rings) >= 8:
+            z0, z1 = sum(v.co.z for v in rings[0]) / 16, sum(v.co.z for v in rings[-1]) / 16
+            zk = z0 + 0.48 * (z1 - z0)
+            k = min(range(2, len(rings) - 2), key=lambda i: abs(sum(v.co.z for v in rings[i]) / 16 - zk))
+            _add_knee_front_loop(bm, rings[k - 1], rings[k], anchor_to_bot=True)
+            _add_knee_front_loop(bm, rings[k], rings[k + 1], anchor_to_bot=False)
+            knee_loops += 2
+    hip_cuts = _cut_hip_poles(bm, H)
+    butt_sides = _add_butt_support_loop(bm, H)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(ob.data)
+    bm.free()
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return {"leg_tubes": len(leg_tubes), "arm_tubes": len(arm_tubes), "flattened_max_dev_m": flattened,
+            "armpit_loops": armpit_loops, "knee_loops": knee_loops, "hip_cuts": hip_cuts, "butt_sides": butt_sides}
 ```
 
 ### Running it through `blender-live`
@@ -959,9 +1172,11 @@ a measured body cage:
   of the gate, and edge-by-edge grab strokes close it.
 - **Scripts:** the test is in `.scratch/body-cage-live/` (`b_build.py`, `f_final.py`, `grab_loop.py`,
   `mcpcall.py`; git-ignored).
-- **Running it:** start Blender yourself with the bridge (`blender.exe file.blend --python
-  mcp/blender-live/bridge.py`, `BLENDER_LIVE_PORT` set). A Blender started by `blender_launch` from a `uv run`
-  client is killed when that client exits.
+- **Running it:** start Blender yourself with the bridge (`blender.exe -noaudio file.blend --python
+  mcp/blender-live/bridge.py`, `BLENDER_LIVE_PORT` set) at its default window size. Do not shrink the window with
+  `-p 40 40 800 600`: `silhouettes` captures the 3D Viewport OpenGL buffer, and a 4:3 small window shifted `LEFT`
+  IoU from 0.9813 to 0.9757. A Blender started by `blender_launch` from a `uv run` client is killed when that
+  client exits.
 
 ## Exit check
 
