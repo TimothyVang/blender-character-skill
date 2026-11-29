@@ -31,7 +31,9 @@ All of these, measured on untextured grey clay (paint and textures off), before 
 4. **Landmarks:** chin, mouth, nose tip, eye centre, brow and ear sit at the heights and depths measured on the 2K
    front and side pictures (loop step 2 of `likeness-1to1.md`). The front and side pictures must agree on every
    height first.
-5. **`mesh_report`:** no holes, no stray loose parts, symmetry where the design is symmetric.
+5. **`art_lint.py --stage clay` (`0` blockers) and `mesh_report`:** grounded at `Z = 0`, `depth_y / width_x >= 0.12`
+   (no cardboard slabs), `0` non-manifold/lamina/flipped/self-intersecting faces, `0` floating debris shells,
+   smooth-edge spikes `<= 3%`, and symmetry where the design is symmetric (see `references/deterministic-gates.md`).
 
 **A target like "99.99 %" means zero open findings on the clay pan and every number above passed.** It does not mean
 an outline IoU of 0.9999. Outline IoU has a ceiling set by the pictures:
@@ -78,10 +80,10 @@ result = 'clay'
 
 ## Order of work
 
-1. **2K pictures first (stage 01).** Upscale small art 4× with an anime upscaler (`realesrgan-x4plus-anime` worked),
-   crop tight, and scale to about 2,048 px tall. Stage 01's `check_reference` must report `cropped_tight` and
-   `sharp_enough`.
-   Measure landmarks off these.
+1. **2K pictures & Gate G0 first (stage 01).** Upscale small art 4× with an anime upscaler, crop tight, and scale
+   to about 2,048 px tall. Run `scripts/ref_blueprint_check.py` (`verdict != FAIL`, `figure_px_tall >= 1800`,
+   cross-view `neck_z_drift <= 6% H`) and Stage 01's `check_reference` before placing `REF_*` empties. Measure
+   landmarks off these.
 2. **Keep the reference beside the clay.** Split an Image Editor with the drawing next to the viewport, the
    reference empties behind the model, and the view framed on the part being worked, so the person (and you) can
    watch. Work in short visible steps and report numbers after each.

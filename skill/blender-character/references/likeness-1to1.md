@@ -15,6 +15,10 @@ The proof has two kinds of evidence, reported separately:
   catches what no number here sees (a flat face, a second eye painted on a cheek). Report it as judged, with the
   sheet path, never as measured.
 
+For the full deterministic **G0–G7** pipeline (pre-3D blueprint validator `scripts/ref_blueprint_check.py` and
+stage-aware 3D art linter `scripts/art_lint.py` covering topology, self-intersections, UVs, PBR color spaces,
+albedo bounds, skin weights and pose deformation), read `references/deterministic-gates.md`.
+
 ## Gates
 
 | Tool | Gate | Pass | What it catches |
@@ -45,10 +49,12 @@ What the numbers looked like on a real job (Ghibli-style girl, Midjourney front,
 
 Work the biggest failure first, in this order, and re-measure after each step:
 
-1. **Pictures.** Read `reference_pairs` from `outline_match`. A pair below 0.98 cannot both pass: choose the view
-   the person cares about (usually FRONT, and LEFT or RIGHT), leave the other out of `fit_outline` and
-   `project_paint`'s priority, and report the pair number. Leave posed pictures (a T-pose TOP for an A-pose model)
-   out of everything but the report.
+1. **Pictures (Gate G0).** Run `python skill/blender-character/scripts/ref_blueprint_check.py` on every supplied
+   view before opening Blender, and read `reference_pairs` from `outline_match`. A pair below 0.98 cannot both
+   pass: choose the view the person cares about (usually FRONT, and LEFT or RIGHT), leave the other out of
+   `fit_outline` and `project_paint`'s priority, and report the pair number. Fix cross-view vertical landmark drift
+   (`neck_z_drift > 6% H`) before sculpting. Leave posed pictures (a T-pose TOP for an A-pose model) out of
+   everything but the report.
 2. **Landmarks.** Measure the pictures before shaping, and shape the model so every pair of neighbouring pictures
    puts the same feature on the same surface; at stage 02 for the blockout, and again before every paint. Read
    numbers from the pictures, never by eye: map picture pixels to world through the figure's tight box against the
