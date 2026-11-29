@@ -448,8 +448,8 @@ def section(V, E, point, normal):
     """Exact cross-section: where every edge crosses the plane, plus vertices lying on it. Slicing vertices in a
     thin band misses rows on a retopologized mesh (its loops are centimetres apart); edges always cross."""
     s = (V - np.asarray(point, float)) @ np.asarray(normal, float)
-    on = np.abs(s) < 1e-9
-    s[on] = 0.0  # an edge touching an on-plane vertex must not also fire (a * b) < 0 from float rounding
+    on = np.abs(s) < 1e-6
+    s[on] = 0.0  # BMVert.co is float32 (~1.2e-7): clamp on-plane verts so adjacent edges never double-cross
     a, b = s[E[:, 0]], s[E[:, 1]]
     k = (a * b) < 0
     t = a[k] / (a[k] - b[k])
@@ -460,7 +460,7 @@ def own_contour(pts, start, link):
     """The points of a cross-section connected to pts[start] through neighbours closer than `link` (metres), or
     1.5 x the section's typical point spacing on a low-poly mesh: one part's outline, not the arm or leg beside it."""
     dd = np.linalg.norm(pts[:, None] - pts[None], axis=2)
-    dd[dd < 1e-6] = np.inf  # ignore coincident seam/on-plane duplicates so the median is real chord spacing
+    dd[dd < 1e-4] = np.inf  # ignore coincident seam/on-plane duplicates so the median is real chord spacing
     step = dd.min(1)
     finite = step[np.isfinite(step)]
     reach = max(link, 1.5 * float(np.median(finite)) if len(finite) else 0.0)
@@ -748,6 +748,97 @@ def bridge_matching_loops(bm, loop_a, loop_b):
     edges = [bm.edges.get((l[i], l[(i + 1) % len(l)])) for l in (loop_a, loop_b) for i in range(len(l))]
     return bmesh.ops.bridge_loops(bm, edges=edges)["faces"]
 
+
+
+def _orient_ccw(loop, c, u, w):
+    raw = np.array([math.atan2((v.co - c).dot(w), (v.co - c).dot(u)) for v in loop])
+    steps = np.angle(np.exp(1j * np.diff(np.append(raw, raw[0]))))
+    if steps.sum() < 0:
+        loop = list(reversed(loop))
+        raw = np.array([math.atan2((v.co - c).dot(w), (v.co - c).dot(u)) for v in loop])
+    return list(loop), raw
+
+
+def _loop_profile(loop, c, axis, u, w):
+    pts = sorted(
+        ((math.atan2((v.co - c).dot(w), (v.co - c).dot(u)), math.hypot((v.co - c).dot(u), (v.co - c).dot(w)), (v.co - c).dot(axis))
+         for v in loop),
+        key=lambda x: x[0],
+    )
+    ths, rs, das = (np.array([p[i] for p in pts]) for i in range(3))
+    return np.concatenate([ths - 2 * math.pi, ths, ths + 2 * math.pi]), np.concatenate([rs, rs, rs]), np.concatenate([das, das, das])
+
+
+def step_down_and_bridge(bm, dense_loop, cage_loop):
+    """Retopologize an even-length dense boundary loop (e.g. 116-vert head neck or 58/60-vert hand wrist; any
+    single-boundary all-quad island has even N = 4F - 2E_int) down to match `cage_loop` (16-vert neck, 12-vert
+    wrist) using all-quad 3-to-1 diamond reducer collars separated by smoothed 1-to-1 buffer rings (0 triangles,
+    0 n-gons, 0 new 6-poles), then sew closed with `bridge_matching_loops`. Re-query boundary loops after each
+    call: `bmesh.ops.bridge_loops` invalidates held BMVert references on other loops."""
+    n0, m_target = len(dense_loop), len(cage_loop)
+    if (n0 - m_target) % 2 != 0 or n0 < m_target:
+        raise ValueError(f"step_down_and_bridge needs even N - M >= 0, got {n0} -> {m_target}")
+    c0 = sum((v.co for v in dense_loop), Vector()) / n0
+    c1 = sum((v.co for v in cage_loop), Vector()) / m_target
+    axis = (c1 - c0).normalized()
+    up = Vector((0, -1, 0)) if abs(axis.z) > 0.8 else Vector((0, 0, 1))
+    u = (up - axis * axis.dot(up)).normalized()
+    w = axis.cross(u)
+    cage_loop, raw1 = _orient_ccw(cage_loop, c1, u, w)
+    dense_loop, raw0 = _orient_ccw(dense_loop, c0, u, w)
+    s0 = int(np.argmin(np.abs(np.angle(np.exp(1j * (raw0 - raw1[0]))))))
+    dense_loop = dense_loop[s0:] + dense_loop[:s0]
+    p1 = _loop_profile(cage_loop, c1, axis, u, w)
+
+    def cage_pt(co):
+        d = co - c1
+        th = math.atan2(d.dot(w), d.dot(u))
+        return c1 + axis * float(np.interp(th, p1[0], p1[2])) + (u * math.cos(th) + w * math.sin(th)) * float(np.interp(th, p1[0], p1[1]))
+
+    def smooth_ring_co(cos, passes=2):
+        m = len(cos)
+        for _ in range(passes):
+            cos = [cos[i] * 0.5 + (cos[(i - 1) % m] + cos[(i + 1) % m]) * 0.25 for i in range(m)]
+        return cos
+
+    steps, cur_n = [], n0
+    while cur_n > m_target:
+        steps.append(("buffer", cur_n))
+        nxt_n = m_target if cur_n <= 3 * m_target else ((cur_n + 2) // 3 + 1) // 2 * 2
+        steps.append(("reduce", nxt_n))
+        cur_n = nxt_n
+    cur_ring, n_steps = list(dense_loop), len(steps)
+    for idx, (kind, target_n) in enumerate(steps):
+        t_prev = 0.0 if idx == 0 else 0.80 * idx / n_steps
+        t = 0.80 * (idx + 1) / n_steps
+        dt = (t - t_prev) / (1.0 - t_prev)
+        nc = len(cur_ring)
+        if kind == "buffer":
+            cos = smooth_ring_co([v.co.lerp(cage_pt(v.co), dt) for v in cur_ring], passes=8 if idx == 0 else 2)
+            nxt_ring = [bm.verts.new(co) for co in cos]
+            for i in range(nc):
+                bm.faces.new((cur_ring[i], cur_ring[(i + 1) % nc], nxt_ring[(i + 1) % nc], nxt_ring[i]))
+        else:
+            k = (nc - target_n) // 2
+            span = [3 if ((g * k) // target_n) != (((g + 1) * k) // target_n) else 1 for g in range(target_n)]
+            starts = [0]
+            for sp in span[:-1]:
+                starts.append(starts[-1] + sp)
+            srcs = [(cur_ring[starts[g]].co + cur_ring[(starts[g] + 1) % nc].co) * 0.5 if span[g] == 3 else cur_ring[starts[g]].co
+                    for g in range(target_n)]
+            nxt_ring = [bm.verts.new(co) for co in smooth_ring_co([co.lerp(cage_pt(co), dt) for co in srcs], passes=1)]
+            for g in range(target_n):
+                s, g1 = starts[g], (g + 1) % target_n
+                if span[g] == 1:
+                    bm.faces.new((cur_ring[s], cur_ring[(s + 1) % nc], nxt_ring[g1], nxt_ring[g]))
+                else:
+                    s1 = (s + 1) % nc
+                    cur_ring[s1].co = cur_ring[s1].co.lerp(cage_pt(cur_ring[s1].co), 0.45 * dt)
+                    bm.faces.new((cur_ring[s], cur_ring[s1], cur_ring[(s + 2) % nc], nxt_ring[g]))
+                    bm.faces.new((nxt_ring[g], cur_ring[(s + 2) % nc], cur_ring[(s + 3) % nc], nxt_ring[g1]))
+        cur_ring = nxt_ring
+    bridged = bridge_matching_loops(bm, cur_ring, cage_loop)
+    return {"initial": n0, "final": len(cur_ring), "steps": steps, "bridged_faces": len(bridged)}
 
 def placeholder_mitten(bm, wrist, axis, H=1.7, length=.10):
     """A stand-in hand to judge proportions [2AM 22:17]: a separate 12-vert ring past the wrist, extruded to a

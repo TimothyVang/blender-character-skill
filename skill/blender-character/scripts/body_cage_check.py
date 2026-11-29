@@ -113,6 +113,30 @@ def main() -> None:
         and rep_mt["ngons"] == 0 and rep_mt["non_manifold"] == 0 and rep_mt["poles_6plus"] == []
         and rep_mt["tris"] == 10 and all(0.20 * 1.8 < z < 0.60 * 1.8 for z in rep_mt["tri_z"])
     )
+    # 0c. Step-down all-quad collar + bridge_matching_loops (48-vert dense hand cuff -> 12-vert male wrist)
+    bm = bmesh.new()
+    bm.from_mesh(male.data)
+    m_wrist = max((l for l, c in ns["open_loops"](bm) if c), key=lambda l: sum(v.co.z for v in l))
+    wc = sum((v.co for v in m_wrist), Vector()) / len(m_wrist)
+    a_dir = Vector((math.cos(math.radians(45)), 0, -math.sin(math.radians(45))))
+    u_dir = (Vector((0, 0, 1)) - a_dir * a_dir.z).normalized()
+    w_dir = a_dir.cross(u_dir)
+    cuff0 = [bm.verts.new(wc + a_dir * 0.032 + (u_dir * math.cos(2 * math.pi * i / 48) + w_dir * math.sin(2 * math.pi * i / 48)) * 0.022)
+             for i in range(48)]
+    cuff1 = [bm.verts.new(v.co + a_dir * 0.015) for v in cuff0]
+    for i in range(48):
+        bm.faces.new((cuff0[i], cuff0[(i + 1) % 48], cuff1[(i + 1) % 48], cuff1[i]))
+    sd_info = ns["step_down_and_bridge"](bm, cuff0, m_wrist)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(male.data)
+    bm.free()
+    rep_msd = ns["topology_report"](male)
+    counts["male_step_down"] = {"info": sd_info, "verts": rep_msd["verts"], "tris": rep_msd["tris"]}
+    checks["step_down_and_bridge_collar"] = (
+        sd_info["initial"] == 48 and sd_info["final"] == 12 and sd_info["bridged_faces"] == 12
+        and rep_msd["ngons"] == 0 and rep_msd["non_manifold"] == 0 and rep_msd["poles_6plus"] == []
+        and rep_msd["tris"] == rep_mt["tris"]  # 0 triangles added by the 48->12 collar
+    )
 
     male.location.x = 1.4  # beside the female body in the front render
 
