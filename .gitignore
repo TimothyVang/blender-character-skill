@@ -4,6 +4,10 @@ __pycache__/
 .superpowers/
 .scratch/
 .deepmodebot/
+.omp/
+.deepmodebot.json
+paseo.json
+/research/
 # course material is never committed: video, captions, transcripts, frames
 /references/
 video-courses/
