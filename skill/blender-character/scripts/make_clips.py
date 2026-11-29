@@ -39,6 +39,10 @@ STAGES = [   # chapter-title words -> the skill's stage file
     # creature / paleoart timelapse chapter titles (including common typos)
     ("basesculpt", "02-blockout"), ("wrinkle", "04-sculpt-body"), ("retoplog", "06-retopology"),
     ("fuzz", "08-hair"), ("fur", "08-hair"), ("feather", "08-hair"),
+    # monster breakdown & brush-shelf chapter titles
+    ("appendage", "10-rigging-posing"), ("saliva", "rig-for-animation"), ("animation", "rig-for-animation"),
+    ("pose brush", "04-sculpt-body"), ("face set", "04-sculpt-body"), ("boundary", "05-clothes-accessories"),
+    ("multires", "04-sculpt-body"), ("remesh", "03-sculpt-face"), ("dyntopo", "03-sculpt-face"),
 ]
 
 

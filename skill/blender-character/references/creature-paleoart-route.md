@@ -1,12 +1,14 @@
-# Creature and monster route: any non-humanoid animal, beast or monster (AnotherDude)
+# Creature and monster route: any non-humanoid animal, beast or monster
 
-Sources studied (all 87 one-minute study sheets + 1080p UI crops watched across three silent timelapses in **Blender 5.1.2** and **Substance Painter 7.1.0**):
-- **#1 (70× speed, 15 min 52 s):** [Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=JFP8bHHUUo4) — timestamps `[AD1 mm:ss]`, labels in `annotations/JFP8bHHUUo4/`.
-- **#1 Slowed (30× speed, 37 min 01 s):** [(SLOWED) Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=W6IeDnLGFOo) — timestamps `[AD1S mm:ss]`, labels in `annotations/W6IeDnLGFOo/`.
-- **#3 (27 min 54 s):** [Blender/Substance Painter | Tyrannosaurus Rex timelapse #3 (Texturing, Rigging, Final Touches)](https://www.youtube.com/watch?v=GHAV51igy9c) — timestamps `[AD3 mm:ss]`, labels and full chronological walkthrough in `annotations/GHAV51igy9c/`.
-- Artist channel: [AnotherDude](https://www.youtube.com/channel/UCeRS_CGeOFRA4UXSdd4t7IA). Skeletal restoration reference of FMNH PR 2081 (*"Sue"*, Brochu 2003) by [Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460).
+Sources studied visually frame-by-frame across six uploads (all 127 study sheets + 1080p UI crops watched):
+- **AnotherDude #1 (70× speed, 15 min 52 s, Blender 5.1.2):** [Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=JFP8bHHUUo4) — timestamps `[AD1 mm:ss]`, labels in `annotations/JFP8bHHUUo4/`.
+- **AnotherDude #1 Slowed (30× speed, 37 min 01 s):** [(SLOWED) Blender | Tyrannosaurus Rex timelapse #1 (Basesculpt, Retopology, UVs)](https://www.youtube.com/watch?v=W6IeDnLGFOo) — timestamps `[AD1S mm:ss]`, labels in `annotations/W6IeDnLGFOo/`.
+- **AnotherDude #3 (27 min 54 s, Blender 5.1.2 + Substance Painter 7.1.0):** [Blender/Substance Painter | Tyrannosaurus Rex timelapse #3 (Texturing, Rigging, Final Touches)](https://www.youtube.com/watch?v=GHAV51igy9c) — timestamps `[AD3 mm:ss]`, labels and walkthrough in `annotations/GHAV51igy9c/`. Channel: [AnotherDude](https://www.youtube.com/channel/UCeRS_CGeOFRA4UXSdd4t7IA); skeletal reference FMNH PR 2081 (*"Sue"*, Brochu 2003) by [Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460).
+- **DemNikoArt (6 min 34 s, 60 fps, Blender 4.5.3 LTS):** [How I animated a Monster - A Blender Breakdown](https://www.youtube.com/watch?v=7dKxq7KWQAs) (rigging & animation by [DemNikoArt](https://www.youtube.com/@DemNikoArt), ZBrush sculpt & Mari textures by [@mrnunez3D](https://www.youtube.com/@mrnunez3D), EEVEE lighting by [@GlebAlexandrov](https://www.youtube.com/@GlebAlexandrov)) — timestamps `[DN mm:ss]`, labels and walkthrough in `annotations/7dKxq7KWQAs/`.
+- **Meta Dumplings (57 s, 60 fps, silent, Blender 4.5.3):** [Leviathan Test Rig](https://www.youtube.com/watch?v=dumnJ78SicI) ([channel](https://www.youtube.com/channel/UCWUkuFOX1jVrjoecpU98gFg)) — timestamps `[MD mm:ss]`, labels and walkthrough in `annotations/dumnJ78SicI/`.
+- **VFX Grace (60 s, music only):** [Blender Creature Effects: The Complete Workflow - Tutorial Trailer](https://www.youtube.com/watch?v=VRjQHAowu6o) ([channel](https://www.youtube.com/channel/UCi1gfzh-ZIQjphg2Xkj_OLA)) — timestamps `[VG mm:ss]`, labels and walkthrough in `annotations/VRjQHAowu6o/`.
 
-**A *Tyrannosaurus rex* is the videos' example, not the boundary of the method.** Every technique in sections 1–6 solves a general creature problem that appears identically on wolves, lions, horses, dragons, lizards, sharks, insects, demons, aliens, and kaiju—and individual pieces (pre-UV'd teeth/claws, `Draw Sharp + Draw` skin folds, the dual-Shrinkwrap `EyeWet` tear meniscus, `Action`-driven claws, UDIM-tinted fur) plug straight into humanoid monsters too. Section 7 adds the four remaining body-plan modules (`Spline IK` tentacles/necks, folding patagium wings, $N$-pair plantigrade/digitigrade legs, and rigid chitin/osteoderm armor).
+**Every technique below solves a general creature problem** across quadrupeds (wolves, big cats, ungulates), reptiles and dinosaurs, aquatic leviathans, dragons, arachnids, insects, aliens, and kaiju—and individual modules (pre-UV'd teeth/claws, `Draw Sharp + Draw` skin folds, the dual-Shrinkwrap `EyeWet` tear meniscus, hull-support bones for bulky heads, hooked-lattice stretchy saliva, fascia bridges, multi-zone fur coats, and two-tier F-curve `Noise` life) plug straight into humanoid monsters too.
 
 | What differs | Sculpt route (human default) | Anime / VRM route (`WL`) | **Creature & monster route (`AD`, this file)** |
 |---|---|---|---|
@@ -890,4 +892,576 @@ def bind_rigid_osteoderms(arm_ob, plate_bone_pairs):
         mod.object = arm_ob
         bound += 1
     return bound
+```
+
+---
+
+## 8. Bulky-head support bones, stretchy hooked saliva, serpentine path-trailing, fascia/coat zones & procedural roar life (`[DN]`, `[MD]`, `[VG]`)
+
+Watching the viewport, Outliner, Bone Constraints, Particle Properties, and Graph Editor panels across `7dKxq7KWQAs` (`[DN]`), `dumnJ78SicI` (`[MD]`), and `VRjQHAowu6o` (`[VG]`) adds five production creature workflows that transcripts miss or garble:
+
+### 8.1 Hull-proximity child support bones fix `Automatic Weights` on bulky heads & carapaces `[DN 00:23–01:05]`
+
+On bulbous alien domes, horned skulls, fat bellies, or wide carapaces (`alien_head`, `141,350` verts `[DN 01:01]`), a single centerline neck/head chain sits too far from the outer hull: Blender's bone-heat diffusion overlaps loosely across joints and shears the dome when rotating `-76.88°` `[DN 00:31–00:36]`. Instead of manual weight painting:
+1. Place **dorsal, `3D Cursor`-mirrored lateral (`±X`), and ventral volume-support bone chains** just inside the outer hull `[DN 00:39–00:46]`.
+2. Parent each support bone (`Keep Offset`, `use_connect=False`) directly to its corresponding `MAIN` centerline neck/skull bone (`6 -> 21` head bones), assign them to a hidden secondary bone collection, and set `armature.display_type = 'STICK'` `[DN 00:47–00:58]`.
+3. Run `Automatic Weights` once: every hull region binds to its nearest support bone with crisp local islands `[DN 01:03]`, while animators key only the 3–4 `MAIN` bones `[DN 04:03]`.
+
+### 8.2 Short `IK` chains beat spring add-ons at 60 fps (`Tongue` S-buckle & cheek mandibles) `[DN 01:12–02:16]`
+
+Spring/jiggle add-ons (`Wiggle 2`: `Mass 1.0`, `Stiff 600 -> 100`, `Damp 1.0`, `Quality 12 -> 2` `[DN 01:15–01:29]`) step poorly at **60 fps** during violent head snaps and cannot flare tendrils outward on cue during a scream. Replace them with short `IK` chains + unparented tip targets:
+- **4-bone `Tongue` `IK` `[DN 01:52–01:55]`:** pulling the single vertical tip target forward straightens and stretches the tongue out of the jaws; pushing that same target backward (`+8.4 cm Y/Z`) buckles the 4-bone chain automatically into a natural intra-oral **S-wave**.
+- **2-to-3-bone lateral cheek/gill mandible & chin-feeler `IK`s `[DN 01:33–01:45, 01:58–02:12]`:** hinge toothed predator side-flaps (auto-captioned `"IS"` in the transcript, visibly `IK` on screen) flush when closed or flared wide during a roar.
+
+```python
+# verified in 4.5.16 background: hull-proximity child support bones for bulky heads + extensible/S-buckling tongue & cheek-flap IK
+import bpy
+from mathutils import Vector
+
+def add_volume_support_bones(arm_ob, main_chain, radial_offsets, collection_name="SupportBones"):
+    """Place dorsal, mirrored lateral, and ventral child deform bones near a bulky head/carapace hull and parent
+    each (Keep Offset) to its matching MAIN centerline bone so Automatic Weights partitions cleanly [DN 00:39-01:03].
+    radial_offsets: list of (dx, dz) hull offsets; dx != 0 is mirrored across +-X automatically."""
+    arm = arm_ob.data
+    arm.display_type = "STICK"
+    supp_coll = arm.collections.get(collection_name) or arm.collections.new(collection_name)
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+    created = []
+    expanded = []
+    for k, (dx, dz) in enumerate(radial_offsets):
+        expanded.append((f"Sup_{k}_L" if abs(dx) > 1e-5 else f"Sup_{k}", Vector((dx, 0.0, dz))))
+        if abs(dx) > 1e-5:
+            expanded.append((f"Sup_{k}_R", Vector((-dx, 0.0, dz))))
+
+    for tag, off in expanded:
+        for i, mname in enumerate(main_chain):
+            mb = eb[mname]
+            sb = eb.new(f"{mname}_{tag}")
+            sb.head = mb.head + off
+            sb.tail = mb.tail + off
+            sb.parent = mb
+            sb.use_connect = False
+            sb.use_deform = True
+            sb.align_roll(Vector((0.0, 0.0, 1.0)))
+            supp_coll.assign(sb)
+            created.append(sb.name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return created
+
+def add_stretchy_tongue_and_flap_ik(arm_ob, head_bone="Head", jaw_bone="Jaw",
+                                    tongue_pts=((0.0, -3.6, 3.35), (0.0, -3.85, 3.36), (0.0, -4.10, 3.35), (0.0, -4.35, 3.33), (0.0, -4.58, 3.30)),
+                                    flap_pts_l=((0.30, -3.75, 3.45), (0.36, -3.98, 3.40), (0.33, -4.20, 3.36))):
+    """Add a 4-bone S-buckling/stretchy Tongue IK chain [DN 01:52-01:55] and mirrored 2-bone lateral cheek/gill
+    mandible flap IK chains [DN 01:58-02:12] into a 'Mouth' bone collection."""
+    arm = arm_ob.data
+    m_coll = arm.collections.get("Mouth") or arm.collections.new("Mouth")
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+
+    t_pts = [Vector(p) for p in tongue_pts]
+    t_names = []
+    prev = eb[jaw_bone] if jaw_bone in eb else None
+    for i in range(len(t_pts) - 1):
+        b = eb.new(f"Tongue_{i}")
+        b.head = t_pts[i]; b.tail = t_pts[i + 1]
+        # Subtle upward rest arc so pushing Tongue_IK backward buckles cleanly into an S-wave
+        if i == 1:
+            b.tail.z += 0.015
+        elif i == 2:
+            b.head.z += 0.015; b.tail.z -= 0.010
+        elif i == 3:
+            b.head.z -= 0.010
+        if prev:
+            b.parent = prev; b.use_connect = (i > 0)
+        b.align_roll(Vector((0.0, 0.0, 1.0)))
+        m_coll.assign(b); t_names.append(b.name); prev = b
+    t_ik = eb.new("Tongue_IK")
+    t_ik.head = t_pts[-1]; t_ik.tail = t_pts[-1] + Vector((0.0, 0.14, 0.0))
+    t_ik.align_roll(Vector((0.0, 0.0, 1.0)))
+    t_ik.use_deform = False
+    if jaw_bone in eb:
+        t_ik.parent = eb[jaw_bone]; t_ik.use_connect = False
+    m_coll.assign(t_ik)
+
+    flap_ctrls = []
+    f_pts = [Vector(p) for p in flap_pts_l]
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        pts_s = [Vector((p.x * sgn, p.y, p.z)) for p in f_pts]
+        f_prev = eb[head_bone] if head_bone in eb else None
+        f_chain = []
+        for j in range(len(pts_s) - 1):
+            fb = eb.new(f"CheekFlap_{j}_{side}")
+            fb.head = pts_s[j]; fb.tail = pts_s[j + 1]
+            if f_prev:
+                fb.parent = f_prev; fb.use_connect = (j > 0)
+            fb.align_roll(Vector((0.0, 0.0, 1.0)))
+            m_coll.assign(fb); f_chain.append(fb.name); f_prev = fb
+        fk = eb.new(f"CheekFlap_IK_{side}")
+        fk.head = pts_s[-1]; fk.tail = pts_s[-1] + Vector((0.0, 0.12, 0.0))
+        fk.align_roll(Vector((0.0, 0.0, 1.0)))
+        fk.use_deform = False
+        if head_bone in eb:
+            fk.parent = eb[head_bone]; fk.use_connect = False
+        m_coll.assign(fk); flap_ctrls.append((f_chain[-1], fk.name, len(f_chain)))
+
+    bpy.ops.object.mode_set(mode="POSE")
+    pb = arm_ob.pose.bones
+    for tn in t_names:
+        pb[tn].ik_stretch = 0.25
+    ik_t = pb[t_names[-1]].constraints.new("IK")
+    ik_t.target = arm_ob; ik_t.subtarget = "Tongue_IK"
+    ik_t.chain_count = len(t_names); ik_t.use_stretch = True; ik_t.iterations = 500
+    for tip_b, ctrl_b, c_len in flap_ctrls:
+        ik_f = pb[tip_b].constraints.new("IK")
+        ik_f.target = arm_ob; ik_f.subtarget = ctrl_b
+        ik_f.chain_count = c_len; ik_f.iterations = 300
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return {"tongue_chain": t_names, "tongue_ik": "Tongue_IK", "flap_iks": [c for _, c, _ in flap_ctrls]}
+```
+
+---
+
+### 8.3 Simulation-free stretchy saliva (`2×2×2` hooked `Lattice` + 2D breath `Noise` + throat `Spit emitter`) `[DN 02:29–03:25]`
+
+Rigging dozens of thin sculpted saliva strands with individual bones or fluid physics is fragile. DemNikoArt's setup (`Saliva.002` collection `[DN 02:31–03:25]`) runs in real time at 60 fps:
+1. **One `2×2×2` `Lattice` (`U=2, V=2, W=2`) wraps all saliva strands `[DN 02:31–02:50]`.** `Hook` the upper 4 lattice points (`W=1`) to `Empty_Saliva_Top` (Bone-parented to upper skull `Bone.001`) and the lower 4 points (`W=0`) to `Empty_Saliva_Bottom` (Bone-parented to lower jaw `Bone.004`). Closing the mouth squashes the strands inside the teeth; dropping the jaw stretches all strands across the gape simultaneously.
+2. **Two non-collinear breath-bowed shape keys + phase-offset windowed F-Curve `Noise` `[DN 03:02–03:16]`.** Read directly from the Graph Editor during an un-narrated stretch: `Key 1` (bowed forward) carries `Noise` (`Scale = 4.000`, `Strength = 0.707`, `Offset = 0.000`, `Restrict Frame Range: Start 294, End 373, Blend Out 20`), while `Key 2` (bowed obliquely) carries a **phase-shifted** `Noise` (`Scale = 4.745`, `Strength = 1.333`, `Offset = -24.473`, `Start 294, End 373, Blend Out 20`) so strands whip in 2D turbulence only during the scream.
+3. **Hidden oral `Spit emitter` strip `[DN 03:21–03:25]`.** Place a small planar strip behind the tongue with a `PARTICLE_SYSTEM` (`Render As: Object`, `Instance Object: Icosphere`, `Scale = 0.152–0.197`, `Scale Randomness = 1.000`, `Show Emitter` off via `show_instancer_for_render = False`) active across `[roar_start, roar_end]`.
+
+```python
+# verified in 4.5.16 background: 2x2x2 jaw-hooked saliva Lattice + dual phase-offset breath Noise shape keys + hidden Spit emitter
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+def build_hooked_saliva_rig(arm_ob, saliva_ob, upper_bone="Head", lower_bone="Jaw",
+                            roar_range=(294, 373), add_spit_emitter=True):
+    """Wrap saliva_ob in a 2x2x2 Lattice hooked to upper_bone and lower_bone via Bone-parented Empties [DN 02:31-02:50],
+    add 2D breath-flutter shape keys with phase-offset restricted-range Noise [DN 03:02-03:16], and add a hidden throat Spit emitter [DN 03:21-03:25]."""
+    bpy.context.view_layer.update()
+    w_pts = np.array([tuple(saliva_ob.matrix_world @ v.co) for v in saliva_ob.data.vertices], dtype=np.float64)
+    mn = w_pts.min(axis=0) - np.array([0.02, 0.02, 0.01])
+    mx = w_pts.max(axis=0) + np.array([0.02, 0.02, 0.01])
+    center = Vector(((mn + mx) * 0.5).tolist())
+    size = Vector((np.maximum(mx - mn, 0.04)).tolist())
+
+    # 1. 2D breath-bowed shape keys BEFORE lattice deformation, driven by phase-offset F-Curve Noise
+    if not saliva_ob.data.shape_keys:
+        saliva_ob.shape_key_add(name="Basis")
+    sk1 = saliva_ob.shape_key_add(name="Key_Breath_Fwd")
+    sk2 = saliva_ob.shape_key_add(name="Key_Breath_Side")
+    z_lo, z_hi = float(mn[2]), float(mx[2])
+    z_span = max(1e-5, z_hi - z_lo)
+    inv_sal = saliva_ob.matrix_world.inverted().to_3x3()
+    fwd_l = inv_sal @ Vector((0.0, -0.08 * size.z, 0.0))
+    side_l = inv_sal @ Vector((0.06 * size.z, -0.04 * size.z, 0.0))
+    for i, v in enumerate(saliva_ob.data.vertices):
+        wz = w_pts[i, 2]
+        arch = float(np.sin(np.pi * np.clip((wz - z_lo) / z_span, 0.0, 1.0)))
+        sk1.data[i].co = v.co + fwd_l * arch
+        sk2.data[i].co = v.co + side_l * arch
+
+    for sk, sc, st, off in ((sk1, 4.0, 0.707, 0.0), (sk2, 4.745, 1.333, -24.473)):
+        sk.value = 0.0
+        sk.keyframe_insert("value", frame=1)
+    sk_act = saliva_ob.data.shape_keys.animation_data.action
+    for fc, (sc, st, off) in zip(sk_act.fcurves, ((4.0, 0.707, 0.0), (4.745, 1.333, -24.473))):
+        nm = fc.modifiers.new("NOISE")
+        nm.scale = sc; nm.strength = st; nm.offset = off
+        nm.use_restricted_range = True
+        nm.frame_start = float(roar_range[0]); nm.frame_end = float(roar_range[1])
+        nm.blend_in = 0.0; nm.blend_out = 20.0
+
+    # 2. 2x2x2 Lattice + Bone-parented Top & Bottom Hook Empties
+    lat = bpy.data.lattices.new("Saliva_Lattice")
+    lat.points_u = lat.points_v = lat.points_w = 2
+    lat_ob = bpy.data.objects.new("Saliva_Lattice", lat)
+    lat_ob.location = center; lat_ob.scale = size
+    bpy.context.scene.collection.objects.link(lat_ob)
+    bpy.context.view_layer.update()
+
+    def _bone_parent_empty(ename, world_loc, bname):
+        emp = bpy.data.objects.new(ename, None)
+        emp.empty_display_size = 0.06
+        bpy.context.scene.collection.objects.link(emp)
+        pb = arm_ob.pose.bones[bname]
+        tail_mat = arm_ob.matrix_world @ Matrix.Translation(pb.tail - pb.head) @ pb.matrix
+        emp.parent = arm_ob; emp.parent_type = "BONE"; emp.parent_bone = bname
+        emp.matrix_parent_inverse = tail_mat.inverted()
+        emp.matrix_world = Matrix.Translation(world_loc)
+        return emp
+
+    emp_top = _bone_parent_empty("Empty_Saliva_Top", (center.x, center.y, mx[2]), upper_bone)
+    emp_bot = _bone_parent_empty("Empty_Saliva_Bottom", (center.x, center.y, mn[2]), lower_bone)
+    bpy.context.view_layer.update()
+
+    top_idx = [i for i, p in enumerate(lat.points) if p.co_deform.z > 0.0]
+    bot_idx = [i for i, p in enumerate(lat.points) if p.co_deform.z < 0.0]
+    for hname, emp, idxs in (("Hook_Top", emp_top, top_idx), ("Hook_Bottom", emp_bot, bot_idx)):
+        hk = lat_ob.modifiers.new(hname, "HOOK")
+        hk.object = emp
+        hk.vertex_indices_set(idxs)
+        hk.matrix_inverse = emp.matrix_world.inverted()
+
+    lm = saliva_ob.modifiers.new("SalivaStretch", "LATTICE")
+    lm.object = lat_ob
+
+    emitter_ob = None
+    if add_spit_emitter:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.015, location=(0.0, 0.0, -10.0))
+        drop_ob = bpy.context.active_object; drop_ob.name = "Spit_Droplet"; drop_ob.hide_viewport = True; drop_ob.hide_render = True
+        bpy.ops.mesh.primitive_plane_add(size=max(0.05, size.x * 0.6), location=center + Vector((0.0, size.y * 0.35, 0.0)))
+        emitter_ob = bpy.context.active_object; emitter_ob.name = "Spit_Emitter"
+        emitter_ob.show_instancer_for_render = False
+        emitter_ob.show_instancer_for_viewport = False
+        pb = arm_ob.pose.bones[upper_bone]
+        tail_mat = arm_ob.matrix_world @ Matrix.Translation(pb.tail - pb.head) @ pb.matrix
+        emitter_ob.parent = arm_ob; emitter_ob.parent_type = "BONE"; emitter_ob.parent_bone = upper_bone
+        emitter_ob.matrix_parent_inverse = tail_mat.inverted()
+        ps = emitter_ob.modifiers.new("SpitBurst", "PARTICLE_SYSTEM").particle_system.settings
+        ps.count = 120; ps.frame_start = float(roar_range[0]); ps.frame_end = float(roar_range[1]); ps.lifetime = 35.0
+        ps.normal_factor = 3.5; ps.render_type = "OBJECT"; ps.instance_object = drop_ob
+        ps.particle_size = 0.17; ps.size_random = 1.0
+
+    return {"lattice": lat_ob, "empty_top": emp_top, "empty_bottom": emp_bot, "spit_emitter": emitter_ob}
+```
+
+---
+
+### 8.4 Modular armor sub-meshes & single-lead serpentine path-trailing (`Leviathan` rig) `[MD 00:00–00:56]`
+
+Meta Dumplings' silent `Leviathan Test Rig` (`Blender 4.5.3`, 60 fps `[MD 00:00–00:56]`) shows two structural rules for long armored sea monsters, dragons, centipedes, and wyrms:
+1. **Keep overlapping carapace plates, dorsal spines, gill frills, pectoral flippers, and tail flukes as separate sub-meshes (`15+` `Lev*` objects under `LEVI`) `[MD 00:00, 00:22, 00:41]`.** Binding segmented plates to individual vertebral bones (`bind_rigid_osteoderms`) lets armor fan apart on outer arcs and shingle cleanly on inner arcs through 180° hairpin turns without rubbery skin distortion.
+2. **One anterior head control (`Bone`) with a toggleable `Follow Path` constraint drives the whole body `[MD 00:03–00:55]`.** On screen, `Bone` carries a `Follow Path` bone constraint (`Offset = 0.00`, `Up = Z`) muted during freehand steering tests (`Dx = -2.928 m` `[MD 00:08]`), while every trailing vertebral segment and banking pectoral fin follows the exact 3D trajectory traced by the head. For scripted `bpy` animation, sample the lead bone's world-space path by **arc-length lag** $s - i \cdot L_{\text{seg}}$ so every spine bone tracks the head's wake without twist lock, and roll the pectoral fins proportionally to lateral turn curvature.
+
+```python
+# verified in 4.5.16 background: single-lead Leviathan rig (toggleable Follow Path + arc-length path-trailing spine & banking fins)
+import bpy, math
+import numpy as np
+from mathutils import Matrix, Vector
+
+def serpentine_leviathan_rig(name="LEVI", n_segments=12, seg_len=0.45, fin_span=0.85, path_points=None):
+    """Build a single-lead serpentine/aquatic rig matching [MD 00:00-00:56]: anterior lead 'Bone' with a toggleable
+    Follow Path constraint, disconnected world-space spine segments for twist-free trajectory trailing, and pectoral fins."""
+    arm = bpy.data.armatures.new(name)
+    arm_ob = bpy.data.objects.new(name, arm)
+    bpy.context.scene.collection.objects.link(arm_ob)
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+
+    lead = eb.new("Bone")
+    lead.head = Vector((0.0, 0.0, 0.0)); lead.tail = Vector((0.0, -seg_len * 0.8, 0.0))
+    lead.use_deform = True; lead.align_roll(Vector((0.0, 0.0, 1.0)))
+
+    segs = []
+    for i in range(n_segments):
+        sb = eb.new(f"Spine_{i:02d}")
+        sb.head = Vector((0.0, i * seg_len, 0.0))
+        sb.tail = Vector((0.0, (i + 1) * seg_len, 0.0))
+        sb.use_deform = True; sb.align_roll(Vector((0.0, 0.0, 1.0)))
+        segs.append(sb.name)
+
+    fins = []
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        fb = eb.new(f"PecFin_{side}")
+        fb.head = Vector((0.18 * sgn, seg_len * 1.1, -0.05))
+        fb.tail = Vector(((0.18 + fin_span) * sgn, seg_len * 1.6, -0.18))
+        fb.parent = eb["Spine_01"]; fb.use_connect = False; fb.use_deform = True
+        fb.align_roll(Vector((0.0, 0.0, 1.0)))
+        fins.append(fb.name)
+
+    bpy.ops.object.mode_set(mode="OBJECT")
+    curve_ob = None
+    if path_points:
+        cu = bpy.data.curves.new(f"{name}_SwimPath", "CURVE")
+        cu.dimensions = "3D"; cu.use_path = True
+        sp = cu.splines.new("NURBS")
+        sp.points.add(len(path_points) - 1)
+        for idx, pt in enumerate(path_points):
+            sp.points[idx].co = (pt[0], pt[1], pt[2], 1.0)
+        sp.use_endpoint_u = True; sp.order_u = min(4, len(path_points))
+        curve_ob = bpy.data.objects.new(f"{name}_SwimPath", cu)
+        bpy.context.scene.collection.objects.link(curve_ob)
+        fp = arm_ob.pose.bones["Bone"].constraints.new("FOLLOW_PATH")
+        fp.name = "Follow Path"; fp.target = curve_ob; fp.up_axis = "UP_Z"; fp.mute = True
+
+    return {"rig": arm_ob, "lead": "Bone", "segments": segs, "fins": fins, "path": curve_ob}
+
+def bake_serpentine_follow_leader(arm_ob, frame_start, frame_end, seg_len=0.45, bank_gain=0.65):
+    """Bake deterministic follow-the-leader swimming onto Spine_00..N-1 and banking PecFin_L/R from any keyframed
+    or Follow-Path motion of 'Bone' [MD 00:05-00:56]. Each segment samples the head's 3D wake by arc-length lag."""
+    scene = bpy.context.scene
+    segs = sorted(b.name for b in arm_ob.data.bones if b.name.startswith("Spine_"))
+    total_chain = len(segs) * seg_len
+
+    # Seed initial straight rest wake behind frame_start head position so frame 1 starts fully extended along +Y
+    scene.frame_set(frame_start)
+    dg = bpy.context.evaluated_depsgraph_get()
+    p0 = (arm_ob.evaluated_get(dg).matrix_world @ arm_ob.evaluated_get(dg).pose.bones["Bone"].head).copy()
+    history = [p0 + Vector((0.0, total_chain + seg_len, 0.0)), p0]
+
+    inv_arm = arm_ob.matrix_world.inverted()
+    for f in range(frame_start, frame_end + 1):
+        scene.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        head_w = (arm_ob.evaluated_get(dg).matrix_world @ arm_ob.evaluated_get(dg).pose.bones["Bone"].head).copy()
+        if (head_w - history[-1]).length > 1e-5:
+            history.append(head_w)
+
+        # Cumulative arc-length backward from newest head sample history[-1]
+        pts_rev = list(reversed(history))
+        cum = [0.0]
+        for a, b in zip(pts_rev[:-1], pts_rev[1:]):
+            cum.append(cum[-1] + (b - a).length)
+
+        def _sample_at_lag(dist_lag):
+            if dist_lag <= 0.0:
+                return pts_rev[0].copy()
+            for idx in range(len(cum) - 1):
+                if cum[idx] <= dist_lag <= cum[idx + 1]:
+                    span = max(1e-8, cum[idx + 1] - cum[idx])
+                    return pts_rev[idx].lerp(pts_rev[idx + 1], (dist_lag - cum[idx]) / span)
+            return pts_rev[-1].copy()
+
+        joints_w = [_sample_at_lag(k * seg_len) for k in range(len(segs) + 1)]
+        for i, sname in enumerate(segs):
+            h_l = inv_arm @ joints_w[i]
+            t_l = inv_arm @ joints_w[i + 1]
+            y_axis = (t_l - h_l).normalized() if (t_l - h_l).length > 1e-6 else Vector((0.0, 1.0, 0.0))
+            up_ref = Vector((0.0, 0.0, 1.0)) if abs(y_axis.z) < 0.98 else Vector((1.0, 0.0, 0.0))
+            x_axis = y_axis.cross(up_ref).normalized()
+            z_axis = x_axis.cross(y_axis).normalized()
+            mat = Matrix((
+                (x_axis.x, y_axis.x, z_axis.x, h_l.x),
+                (x_axis.y, y_axis.y, z_axis.y, h_l.y),
+                (x_axis.z, y_axis.z, z_axis.z, h_l.z),
+                (0.0, 0.0, 0.0, 1.0),
+            ))
+            pb = arm_ob.pose.bones[sname]
+            pb.matrix = mat
+            pb.keyframe_insert("location", frame=f)
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+
+        # Passive pectoral fin banking proportional to lateral turn between Spine_00 and Spine_02 [MD 00:14, 00:46]
+        if len(joints_w) >= 3:
+            d0 = (joints_w[0] - joints_w[1]).normalized()
+            d1 = (joints_w[1] - joints_w[2]).normalized()
+            turn_sign = d0.cross(d1).z + 0.5 * d0.cross(d1).y
+            bank = max(-0.6, min(0.6, turn_sign * bank_gain * 3.0))
+            for side, sgn in (("L", 1.0), ("R", -1.0)):
+                fn = f"PecFin_{side}"
+                if fn in arm_ob.pose.bones:
+                    fpb = arm_ob.pose.bones[fn]
+                    fpb.rotation_mode = "XYZ"
+                    fpb.rotation_euler = (0.0, bank * sgn, -0.35 * bank)
+                    fpb.keyframe_insert("rotation_euler", frame=f)
+    return len(segs)
+```
+
+---
+
+### 8.5 Quadruped fascia skin-slide bridges & multi-zone mammal fur coats `[VG 00:19–00:47]`
+
+VFX Grace's wolf breakdown (`VRjQHAowu6o`) shows why furry quadrupeds fail when rigged like bare mannequins or groomed with one hair system:
+- **Axilla and groin fascia bridge deformers `[VG 00:30, 00:45]`:** alongside internal `Stretch To` thigh/shoulder muscle bellies, add `Stretch To` **fascia skin-web bones** spanning mid-humerus to sternum/ribcage (axillary fold) and mid-femur/stifle to flank (flank fold) so loose mammal skin slides across limb-trunk triangles during full gallop extension `[VG 00:34]`.
+- **Partition fur into anatomical coat zones with emitter clearance `[VG 00:19–00:25, 00:41–00:47]`:** `Wolf_Body` splits its groom into `Hair_Head_A..G` (short facial fur), `Hair_Neck_A..B` (long overlapping cervical ruff/cape), `Hair_Leg_A..D` (tight anterior shin fur + posterior feathering), flank coat, and bushy tail, combed over cross-contour fur-flow guides (`[VG 00:41]`) with **`Deflect Emitter` (`Distance 0.1 m` `[VG 00:42]`)** so strands never sink into skin.
+
+```python
+# verified in 4.5.16 background: axilla/stifle Stretch-To fascia skin-slide bridges + multi-zone Hair Curves mammal coat
+import bpy
+from mathutils import Vector
+
+def add_fascia_web_and_zone_groom(body_ob, arm_ob, fascia_specs, coat_zones):
+    """Add Stretch-To fascia skin-slide bridge bones across limb-trunk junctions [VG 00:30, 00:45] and create
+    separate vertex-masked Hair Curves coat objects per anatomical mammal fur zone [VG 00:19-00:25, 00:42, 00:47].
+    fascia_specs: [(name, origin_bone, origin_head_tail_t, target_bone), ...]
+    coat_zones:   [(zone_name, predicate_world_xyz, length_m, radius_m, melanin), ...]"""
+    arm = arm_ob.data
+    f_coll = arm.collections.get("Fascia") or arm.collections.new("Fascia")
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.edit_bones
+    bridge_names = []
+    for fname, orig_b, t_fac, tgt_b in fascia_specs:
+        ob_src, ob_dst = eb[orig_b], eb[tgt_b]
+        p_start = ob_src.head.lerp(ob_src.tail, t_fac)
+        p_end = ob_dst.head.copy()
+        fb = eb.new(fname)
+        fb.head = p_start; fb.tail = p_end
+        fb.parent = ob_src; fb.use_connect = False; fb.use_deform = True
+        fb.align_roll(Vector((0.0, 0.0, 1.0)))
+        f_coll.assign(fb)
+        bridge_names.append((fname, tgt_b))
+
+    bpy.ops.object.mode_set(mode="POSE")
+    for fname, tgt_b in bridge_names:
+        st = arm_ob.pose.bones[fname].constraints.new("STRETCH_TO")
+        st.target = arm_ob; st.subtarget = tgt_b
+        st.volume = "VOLUME_XZX"; st.bulge = 0.65
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    mw = body_ob.matrix_world
+    mw3_inv = mw.inverted().to_3x3()
+    created_grooms = {}
+    for zname, pred, length_m, radius_m, melanin in coat_zones:
+        vg = body_ob.vertex_groups.get(zname) or body_ob.vertex_groups.new(name=zname)
+        zone_polys = []
+        for poly in body_ob.data.polygons:
+            cw = mw @ poly.center
+            if pred(cw):
+                zone_polys.append(poly)
+                vg.add(list(poly.vertices), 1.0, "REPLACE")
+        if not zone_polys:
+            continue
+
+        bpy.ops.object.select_all(action="DESELECT")
+        body_ob.select_set(True)
+        bpy.context.view_layer.objects.active = body_ob
+        bpy.ops.object.curves_empty_hair_add()
+        fur_ob = bpy.context.object
+        fur_ob.name = zname
+        curves = fur_ob.data
+        curves.name = zname
+        inv_fur = fur_ob.matrix_world.inverted()
+
+        n_guides = len(zone_polys)
+        n_pts = 5
+        curves.add_curves([n_pts] * n_guides)
+        pts = curves.points
+        # Deflect strands smoothly backward (+Y) while maintaining positive normal clearance above skin [VG 00:42]
+        flow_back = mw3_inv @ Vector((0.0, 1.0, -0.15)).normalized()
+        k = 0
+        for poly in zone_polys:
+            root = poly.center.copy()
+            nrm = poly.normal.normalized()
+            for s in range(n_pts):
+                u = s / (n_pts - 1)
+                offset = nrm * (length_m * (0.35 * u + 0.20 * (u ** 0.6))) + flow_back * (length_m * 0.78 * (u ** 1.35))
+                pts[k].position = inv_fur @ (mw @ (root + offset))
+                pts[k].radius = radius_m * (1.0 - 0.85 * u)
+                k += 1
+        curves.update_tag()
+        bpy.ops.object.select_all(action="DESELECT")
+        fur_ob.select_set(True)
+        bpy.context.view_layer.objects.active = fur_ob
+        bpy.ops.curves.snap_curves_to_surface(attach_mode="NEAREST")
+
+        mat = bpy.data.materials.new(f"Mat_{zname}")
+        mat.use_nodes = True
+        nt = mat.node_tree; nodes, links = nt.nodes, nt.links
+        nodes.clear()
+        out = nodes.new("ShaderNodeOutputMaterial")
+        hair = nodes.new("ShaderNodeBsdfHairPrincipled")
+        if hasattr(hair, "model"):
+            hair.model = "CHIANG"
+        hair.parametrization = "MELANIN"
+        hair.inputs["Melanin"].default_value = melanin
+        hair.inputs["Melanin Redness"].default_value = 0.25
+        hair.inputs["Roughness"].default_value = 0.28
+        hair.inputs["Radial Roughness"].default_value = 0.35
+        links.new(hair.outputs["BSDF"], out.inputs["Surface"])
+        curves.materials.append(mat)
+        created_grooms[zname] = fur_ob
+
+    return {"fascia_bridges": [b for b, _ in bridge_names], "groom_zones": created_grooms}
+```
+
+---
+
+### 8.6 Two-tier F-Curve `Noise`, frame-offset damped neck shake, saccadic eye leads & eye `Light Linking` `[DN 04:03–05:25]`
+
+DemNikoArt's Graph Editor breakdown (`[DN 04:05–05:10]`) layers four procedural/semi-procedural animation passes onto a clean primary pose pass:
+1. **Continuous living idle (`Scale = 50.0`, `Strength = 0.05`) `[DN 04:05–04:20]`:** an ultra-stretched, low-amplitude Quaternion `Noise` modifier across the whole shot prevents the head and jaw from ever freezing robotic-still.
+2. **Windowed roar strain tremor (`Scale = 5.0`, `Strength = 0.05`, `Restrict Frame Range`) `[DN 04:31–04:46]`:** stack a second `Noise` modifier (`Offset = 4.76`, `Start = 299.3`, `End = 408.5`, `Blend In = 5.0`, `Out = 33.25`) on jaw/head rotations **and** on the XYZ Location channels of appendage IK targets so feelers and mandibles vibrate violently at 60 fps only during the scream.
+3. **Frame-offset decaying neck shake `[DN 04:47–04:57]`:** key an 8-extrema exponentially decaying Y-Quaternion oscillation after the roar on the proximal neck bone, copy it down the `MAIN` neck/head chain, and shift keyframes forward by `~6–10` frames per bone for a fluid whip relaxation wave.
+4. **Saccadic eyes lead head turns + dedicated eye `Light Linking` `[DN 05:01–05:25]`:** key sharp 3-to-6-frame step-hold gaze jumps **several frames ahead** of each head turn (`eyes show intention first`), and link a dedicated `light_eyes` specular light (`light.light_linking.receiver_collection`) exclusively to the eye objects so dark EEVEE/Cycles fog shots keep crisp wet eye glints.
+
+```python
+# verified in 4.5.16 background: two-tier idle/roar F-Curve Noise, frame-offset damped neck shake, saccadic eye leads, and eye Light Linking
+import bpy, math
+
+def layer_creature_life_and_shake(arm_ob, neck_chain, jaw_bone, ik_targets=(), eye_ob=None,
+                                  idle_scale=50.0, idle_strength=0.05,
+                                  roar_range=(299, 409), roar_scale=5.0, roar_strength=0.05,
+                                  shake_start=465, shake_frames=120, frame_lag=8,
+                                  gaze_beats=((60, 0.35), (140, -0.40), (240, 0.0)), eye_lead_frames=5):
+    """Apply continuous Scale-50 idle Noise + windowed Scale-5 roar tremor [DN 04:05-04:46], copy a decaying
+    8-extrema Y-Quaternion shake down neck_chain with frame_lag offset per bone [DN 04:47-04:57], key saccadic
+    eye jumps leading head turns, and attach a Light-Linked eye glint light [DN 05:01-05:10]."""
+    pb = arm_ob.pose.bones
+    main_rot_bones = list(neck_chain) + ([jaw_bone] if jaw_bone in pb else [])
+    for bname in main_rot_bones:
+        pb[bname].rotation_mode = "QUATERNION"
+        pb[bname].keyframe_insert("rotation_quaternion", frame=1)
+    for tname in ik_targets:
+        if tname in pb:
+            pb[tname].keyframe_insert("location", frame=1)
+
+    # Frame-offset 8-extrema exponentially decaying Y-Quaternion head shake [DN 04:47-04:57]
+    extrema = [(0.0, 0.0), (0.10, -0.22), (0.22, 0.34), (0.35, -0.21), (0.48, 0.12),
+               (0.62, -0.08), (0.76, 0.04), (0.88, -0.02), (1.0, 0.0)]
+    for idx, bname in enumerate(neck_chain):
+        lag = idx * frame_lag
+        atten = 0.85 ** idx
+        for frac, val in extrema:
+            fr = int(round(shake_start + lag + frac * shake_frames))
+            q = pb[bname].rotation_quaternion.copy()
+            q.y = val * atten
+            pb[bname].rotation_quaternion = q
+            pb[bname].keyframe_insert("rotation_quaternion", frame=fr)
+        pb[bname].rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+
+    act = arm_ob.animation_data.action
+    noise_count = 0
+    for fc in act.fcurves:
+        # Continuous living idle + stacked roar tremor on MAIN Quaternion X/Y/Z components (indices 1..3)
+        if any(f'pose.bones["{bn}"].rotation_quaternion' in fc.data_path for bn in main_rot_bones) and fc.array_index in (1, 2, 3):
+            n_idle = fc.modifiers.new("NOISE")
+            n_idle.scale = idle_scale; n_idle.strength = idle_strength
+            n_roar = fc.modifiers.new("NOISE")
+            n_roar.scale = roar_scale; n_roar.strength = roar_strength; n_roar.offset = 4.76 + fc.array_index * 3.1
+            n_roar.use_restricted_range = True
+            n_roar.frame_start = float(roar_range[0]); n_roar.frame_end = float(roar_range[1])
+            n_roar.blend_in = 5.0; n_roar.blend_out = 33.25
+            noise_count += 2
+        # Windowed 60 fps scream jitter on appendage IK target XYZ locations [DN 04:38-04:46]
+        elif any(f'pose.bones["{tn}"].location' in fc.data_path for tn in ik_targets):
+            n_ik = fc.modifiers.new("NOISE")
+            n_ik.scale = roar_scale * 0.8; n_ik.strength = roar_strength * 0.6; n_ik.offset = 11.3 * (fc.array_index + 1)
+            n_ik.use_restricted_range = True
+            n_ik.frame_start = float(roar_range[0]); n_ik.frame_end = float(roar_range[1])
+            n_ik.blend_in = 5.0; n_ik.blend_out = 20.0
+            noise_count += 1
+
+    eye_light = None
+    if eye_ob is not None:
+        eye_ob.display_bounds_type = "BOX"; eye_ob.show_bounds = True
+        eye_ob.rotation_mode = "XYZ"
+        prev_yaw = 0.0
+        eye_ob.rotation_euler = (0.0, 0.0, 0.0)
+        eye_ob.keyframe_insert("rotation_euler", frame=1)
+        for head_frame, yaw_rad in gaze_beats:
+            jump_start = max(2, head_frame - eye_lead_frames - 4)
+            jump_end = max(3, head_frame - eye_lead_frames)
+            eye_ob.rotation_euler = (0.0, 0.0, prev_yaw)
+            eye_ob.keyframe_insert("rotation_euler", frame=jump_start)
+            eye_ob.rotation_euler = (0.0, 0.0, yaw_rad)
+            eye_ob.keyframe_insert("rotation_euler", frame=jump_end)
+            prev_yaw = yaw_rad
+
+        lt_data = bpy.data.lights.new("light_eyes_glint", "SPOT")
+        lt_data.energy = 25.0
+        eye_light = bpy.data.objects.new("light_eyes_glint", lt_data)
+        eye_light.location = eye_ob.matrix_world.translation + Vector((0.35, -0.85, 0.25))
+        bpy.context.scene.collection.objects.link(eye_light)
+        eye_coll = bpy.data.collections.get("EyeLightTargets") or bpy.data.collections.new("EyeLightTargets")
+        if eye_ob.name not in eye_coll.objects:
+            eye_coll.objects.link(eye_ob)
+        eye_light.light_linking.receiver_collection = eye_coll
+
+    return {"noise_modifiers": noise_count, "eye_light": eye_light}
 ```

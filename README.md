@@ -17,7 +17,8 @@ Parts:
 | Speed-sculpt recipe | `skill/blender-character/scripts/speed_sculpt.py` | That method as Python: an ordered plan of `blender-live` tool calls (spheres per part, face strokes, eyes before lids, brow/lash strips, hair locks, mask-extract clothes, vertex paint, toon material, rim lights). Tested without Blender in `tests/test_speed_sculpt.py`. |
 | Anime / VRM route annotations | `annotations/duXdjShJlD4/` | 907 labels (789 seen, 118 inferred) across 10 stage JSONL files plus `walkthrough.md`, read from all 898 one-minute 2×2 study sheets of Wulong's 14.5-hour silent *Arcana* build, backing `references/anime-vrm-route.md` and `scripts/anime_vrm_check.py`. |
 | Body cage annotations | `annotations/NO7a5AUef7U/` | 112 labels across 9 chapter JSONL files, read from all 44 one-minute 2×2 study sheets (plus extra frames at every topology step) of 2AM's narrated body-topology video, backing `references/body-cage-topology.md` and `scripts/body_cage_check.py`. |
-| Creature / paleoart route annotations | `annotations/GHAV51igy9c/`, `W6IeDnLGFOo/`, `JFP8bHHUUo4/` | 181 labels across 15 stage JSONL files plus `annotations/GHAV51igy9c/walkthrough.md`, read from all 87 one-minute 2×2 study sheets (plus 1080p UI crops) of AnotherDude's three *Tyrannosaurus rex* V7 timelapses, backing `references/creature-paleoart-route.md` and `scripts/creature_route_check.py`. |
+| Creature / paleoart & monster annotations | `annotations/GHAV51igy9c/`, `W6IeDnLGFOo/`, `JFP8bHHUUo4/`, `7dKxq7KWQAs/`, `dumnJ78SicI/`, `VRjQHAowu6o/` | 263 labels across 23 stage JSONL files plus 4 `walkthrough.md` files, read visually from all 127 study sheets (plus 1080p UI crops) across AnotherDude's three *T. rex* timelapses, DemNikoArt's monster rig/roar breakdown, Meta Dumplings' silent *Leviathan* test rig, and VFX Grace's wolf CFX workflow, backing `references/creature-paleoart-route.md` and `scripts/creature_route_check.py`. |
+| Sculpt brush shelf annotations | `annotations/5-mNgCpEkCI/` | 82 labels across 3 stage JSONL files plus `walkthrough.md`, read visually from all 82 study sheets across all 51 chapters of Grant Abbitt's Blender 4.3.1 brush masterclass, backing `references/sculpt-brushes-guide.md` and `scripts/sculpt_brushes_check.py`. |
 
 ## Status
 
@@ -67,14 +68,22 @@ Parts:
   Both views held after saving and reopening `ghibli_cage_04_grab.blend`. The mesh had 0 n-gons, 0 non-manifold
   edges and 0 flipped edges, and a 70° knee bend gave no collapsed faces. See the end of
   `references/body-cage-topology.md`.
-- **Creature / paleoart & monster helpers** (`skill/blender-character/scripts/creature_route_check.py`): extracts all 7
+- **Creature / paleoart & monster helpers** (`skill/blender-character/scripts/creature_route_check.py`): extracts all 12
   Python helper blocks verbatim from `references/creature-paleoart-route.md` (`skeletal_ref_planes` + `uv_tooth_arcade`,
   `crease_and_bolster_folds`, `reptile_eye_assembly` with dual-Shrinkwrap `Rex_EyeWet` tear meniscus,
   `assign_longitudinal_udims` + `build_creature_udim_sss_material`, `theropod_creature_rig` with 3-bone digitigrade IK,
-  additive `Copy Rotation` tail curl, Y-scale `Action` toe curl and `Stretch To` muscle, `attach_creature_fuzz`, and
+  additive `Copy Rotation` tail curl, Y-scale `Action` toe curl and `Stretch To` muscle, `attach_creature_fuzz`,
   generalized monster rigs `spline_ik_tentacle_rig` + `wing_patagium_rig` + `add_monster_limb_ik` +
-  `bind_rigid_osteoderms`) and runs them in headless Blender 4.5.16 (`--background --factory-startup`), 10 of 10 checks
-  passing.
+  `bind_rigid_osteoderms`, plus `add_volume_support_bones` + `add_stretchy_tongue_and_flap_ik`,
+  `build_hooked_saliva_rig`, `serpentine_leviathan_rig` + `bake_serpentine_follow_leader`,
+  `add_fascia_web_and_zone_groom`, and `layer_creature_life_and_shake`) and runs them in headless Blender 4.5.16
+  (`--background --factory-startup`), 15 of 15 checks passing.
+- **Sculpt brush shelf helpers** (`skill/blender-character/scripts/sculpt_brushes_check.py`): extracts all 6 Python
+  helper blocks verbatim from `references/sculpt-brushes-guide.md` (`silhouette_grab` + `ortho_slab_grab`,
+  `planar_scrape_fill` + `multiplane_scrape`, `tangential_slide_relax`, `assign_anatomical_face_sets` +
+  `face_set_pose_bend`, `open_cuff_multires_setup` + `boundary_cuff_deform`, and `cloth_tension_fan` +
+  `cloth_pinch_seam` + `tufted_button_dimple`) and runs them in headless Blender 4.5.16 (`--background
+  --factory-startup`), 6 of 6 checks passing.
 - **Skill stage files (Stages 01–11 E2E proof):** executed end to end in live Blender 4.5.16 through the `blender-live` MCP server from a real front concept image (`character_01_refs.blend` through `character_11_final.blend`): 13 blockout parts, sculpted face/body (`BLK_head` `symmetry_error=0.000385`, `symmetry_p95_error=0.001598`, `symmetry_max_error=0.004978`), clothes/cloak/hair/goggles, manifold retopo (`body_retopo` 6,060 faces, `non_manifold_edges=0`), 13 UV-unwrapped meshes, `hair_scalp` + 710 hair curves, 15 shaded renderables, Rigify 918-bone rig (`0` unweighted body vertices, `0.4618 m` verified pose deformation), and Cycles studio renders.
   - **Likeness measurement (`outline_match`, `threshold=0.98`):** `FRONT` measured `0.9055` IoU (`failed` at the strict `0.98` target; remaining gap comes from the reference's studio floor cast shadow, inter-boot shadow, and fine hair/cuff differences). `BACK`, `LEFT`, `RIGHT`, and `TOP` were `not_run` ("looked at, not measured", no reference pictures for those views).
   - **Limitations:** retopology in the scripted E2E run used voxel/clean-mesh lowpoly proxies rather than hand-placed edge-loop patches; hitting `>= 0.98` across multiple views still requires multi-view clean-cutout references and iterative sculpting/fitting. Bpy snippets in stage files carry explicit verification markers for Blender 4.5.16.
@@ -233,3 +242,19 @@ and [Blender/Substance Painter | Tyrannosaurus Rex timelapse #3 (Texturing, Rigg
 [Franoys](https://www.deviantart.com/franoys/art/Tyrannosaurus-rex-skeletal-diagram-FMNH-PR-2081-640670460)). Only the
 workflow is described and re-implemented in pure `bpy`; the model and videos are AnotherDude's, and nothing from the
 videos or their frames is included here.
+
+Section 8 of `references/creature-paleoart-route.md` and `annotations/{7dKxq7KWQAs,dumnJ78SicI,VRjQHAowu6o}/walkthrough.md`
+are our own visual study notes on DemNikoArt's
+[How I animated a Monster - A Blender Breakdown](https://www.youtube.com/watch?v=7dKxq7KWQAs) (timestamps `DN`;
+rigging & animation by [DemNikoArt](https://www.youtube.com/@DemNikoArt), ZBrush sculpt & Mari textures by
+[@mrnunez3D](https://www.youtube.com/@mrnunez3D), EEVEE lighting by [@GlebAlexandrov](https://www.youtube.com/@GlebAlexandrov)),
+Meta Dumplings' [Leviathan Test Rig](https://www.youtube.com/watch?v=dumnJ78SicI) (timestamps `MD`;
+[channel](https://www.youtube.com/channel/UCWUkuFOX1jVrjoecpU98gFg)), and VFX Grace's
+[Blender Creature Effects: The Complete Workflow - Tutorial Trailer](https://www.youtube.com/watch?v=VRjQHAowu6o)
+(timestamps `VG`; [channel](https://www.youtube.com/channel/UCi1gfzh-ZIQjphg2Xkj_OLA)). Only the workflows are
+described and re-implemented in pure `bpy`; nothing from the videos or their frames is included here.
+
+`references/sculpt-brushes-guide.md` and `annotations/5-mNgCpEkCI/walkthrough.md` are our own visual study notes on
+Grant Abbitt's ([Gabbitt](https://www.youtube.com/channel/UCZFUrFoqvqlN8seaAeEwjlw))
+[Master Blender Sculpting: Every Brush Explained](https://www.youtube.com/watch?v=5-mNgCpEkCI) (timestamps `GA`). All
+mouse-free helper blocks are our own `bpy`/numpy implementations; nothing from the video or its frames is included here.

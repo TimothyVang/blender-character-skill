@@ -77,10 +77,11 @@ when you start that stage, not before. Each ends with an exit check; do the chec
   142k-vertex body, and the outline stayed passed: FRONT 0.9807, LEFT 0.9813. Getting FRONT over 0.98 took
   grab strokes planned from the `outline_match` overlay with `scripts/outline_grab_plan.py`, after `fit_outline`
   stalled at 0.979. A 70° knee bend gave no collapsed faces.
-- **Creature and monster route, for any non-humanoid animal, beast or monster** (AnotherDude: learned from three
-  *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, slowed `W6IeDnLGFOo`, and `GHAV51igy9c` in Blender 5.1.2 + Substance
-  Painter 7.1.0, **but every technique is general across creatures**—quadrupeds, dragons, beasts, reptiles, amphibians,
-  arachnids, aliens, kaiju, or creature parts like fangs, claws, tails and wet eyes on any character):
+- **Creature and monster route, for any non-humanoid animal, beast or monster** (learned visually from AnotherDude's
+  three *Tyrannosaurus rex* V7 timelapses `JFP8bHHUUo4`, `W6IeDnLGFOo`, `GHAV51igy9c`, DemNikoArt's monster rig/roar
+  breakdown `7dKxq7KWQAs`, Meta Dumplings' silent `Leviathan` test rig `dumnJ78SicI`, and VFX Grace's wolf CFX
+  workflow `VRjQHAowu6o`—**every technique is general across creatures**: quadrupeds, aquatic leviathans, dragons,
+  beasts, reptiles, arachnids, aliens, kaiju, or creature parts like fangs, claws, saliva, tails and wet eyes):
   - Build at **true 1:1 real-world scale** over orthogonal lateral + dorsal anatomy/skeletal diagrams (`Subsurface
     Scale` and strand radii depend on real metres), and **unwrap one repeating hard element** (tooth, fang, claw,
     spine, mandible, sucker) before populating rows of them.
@@ -93,14 +94,16 @@ when you start that stage, not before. Each ends with an exit check; do the chec
     (`Scale 0.1 m`, `Radius 1.0, 0.2, 0.1`), and build a **5-part wet creature eye** (eyeball, slit/round pupil
     dilation keys, raytraced cornea, `Shrinkwrap + Solidify` third eyelid, and a **dual-Shrinkwrap tear meniscus**
     bridging `WrapBody -> skin` and `WrapEye -> cornea`).
-  - Rig any creature body plan from modular constraint synergies (**2-bone plantigrade or 3-bone digitigrade/unguligrade
-    limb IK**, **additive Local `Copy Rotation`** spine/tail/neck/ear curl, **Y-scale `Action` constraint**
-    claw/mandible/pincer curl, **`Spline IK`** S-wave tentacles/serpentine necks, **folding patagium wings**,
-    `Stretch To` muscles/membranes, **rigid `1.0` carapace/spike binding**, and driven pose-fix shape keys) and top
-    with vertex-masked **Geometry Nodes Hair Curves** (fur, mane, bristles, quills, protofeathers) tinted straight from
-    the underlying body UDIM BaseColor.
+  - Rig any creature body plan from modular constraint synergies (**hull-proximity child support bones** so `Automatic
+    Weights` binds bulky domes/carapaces cleanly, **2-bone plantigrade or 3-bone digitigrade/unguligrade limb IK**,
+    **additive Local `Copy Rotation`** spine/tail/neck/ear curl, **single-lead serpentine follow-the-leader** with
+    banking pectoral fins and toggleable `Follow Path`, **4-bone extensible/S-buckling tongue & cheek-flap IK**,
+    **`2×2×2` jaw-hooked stretchy saliva lattice** + oral spit emitter, **Y-scale `Action`** claw/mandible curl,
+    **`Spline IK`** tentacles, **folding patagium wings**, `Stretch To` muscles and **axilla/stifle fascia bridges**,
+    **rigid `1.0` carapace/plate binding**, and **two-tier `Scale 50 / Scale 5` F-curve `Noise` + frame-offset neck
+    shake + saccadic eye leads**), and top with **multi-zone or UDIM-tinted Hair Curves** coats.
 
-  Read `references/creature-paleoart-route.md`; `scripts/creature_route_check.py` verifies all seven of its pure-`bpy`
+  Read `references/creature-paleoart-route.md`; `scripts/creature_route_check.py` verifies all twelve of its pure-`bpy`
   helper blocks in headless Blender.
 
 ## How the artists use Blender, and learning from more videos
@@ -119,6 +122,12 @@ when you start that stage, not before. Each ends with an exit check; do the chec
   - AnotherDude: 1:1 skeletal-blueprint sculpting, `Draw Sharp + Draw` compression folds, 4-UDIM Curvature/SSS
     shading, dual-Shrinkwrap `Rex_EyeWet` meniscus, 3-bone digitigrade IK + `Action` digit curl rig, and UDIM-tinted
     Hair Curves fuzz.
+  - Grant Abbitt (`5-mNgCpEkCI`): Blender 4.3+ Brush Asset Shelf (`Crease Polish` vs `Crease Sharp` vs `Draw Sharp`,
+    `Scrape Multiplane`, `Grab Silhouette`, `Grab 2D`, `Relax Pinch/Slide`, `Face Sets` + `Pose`, `Multires` open-rim
+    `Boundary` & `Cloth` brushes).
+  - DemNikoArt, Meta Dumplings & VFX Grace (`7dKxq7KWQAs`, `dumnJ78SicI`, `VRjQHAowu6o`): hull-support child bones,
+    60 fps short `IK` vs `Wiggle 2`, `2×2×2` hooked saliva lattice + 2D breath `Noise`, single-lead `LEVI` swimming,
+    axilla/groin fascia webs, multi-zone mammal fur coats, and layered idle/roar F-curve `Noise`.
 
   Read it with the route you are on.
 - `references/anime-clay-planes.md`: how to sculpt anime, manga or chibi clay, from MRScapsule's 48 Shorts. It
@@ -130,6 +139,11 @@ when you start that stage, not before. Each ends with an exit check; do the chec
   - folds radiating from joints on separate clothing shells.
 
   `scripts/anime_clay_check.py` runs its helpers in Blender.
+- `references/sculpt-brushes-guide.md`: full Blender 4.3+ Brush Asset Shelf taxonomy (from Grant Abbitt's 51-chapter
+  visual walkthrough) mapped to mouse-free `blender-live` calls and pure-`bpy` helpers (`silhouette_grab`,
+  `ortho_slab_grab`, `planar_scrape_fill`, `multiplane_scrape`, `tangential_slide_relax`, `assign_anatomical_face_sets`,
+  `face_set_pose_bend`, `open_cuff_multires_setup`, `boundary_cuff_deform`, `cloth_tension_fan`, `cloth_pinch_seam`,
+  `tufted_button_dimple`). `scripts/sculpt_brushes_check.py` runs all six helper blocks in headless Blender.
 - `references/learn-from-a-video.md`: when you are asked to learn from a video or a channel, follow it. The steps
   are download, frames, clips, study sheets, reading the screen, labels, then writing it into the skill. The scripts
   are in `scripts/`:
@@ -283,6 +297,11 @@ Brush choice:
 | Calm lumps and blend strokes together | `smooth` |
 | Iron ripples, stair steps or stacked rings over a whole mesh | `sculpt_relax` (`taubin` keeps size; `laplacian` with `along="Z"` flattens horizontal ridges) |
 
+
+For specialized Blender 4.3+ brushes outside those seven (`Grab Silhouette` grazing-outline pulls, `Grab 2D`
+orthographic full-depth drags, `Scrape Multiplane` dihedral polish, `Relax Pinch` / `Relax Slide` ridge-preserving
+relaxation, `Face Sets` + `Pose` hinges, open-rim `Multires` `Boundary` cuffs, and `Cloth` tension/seam/tuft folds),
+read `references/sculpt-brushes-guide.md`.
 Grow every part from a primitive or a remesh and shape it with strokes. A part made by stacking one ring per row of
 the outline is **terraced**: it can pass `outline_match` and still reads as horizontal bands in clay and in Cycles.
 Repair a terraced part with `sculpt_remesh` at about 1/200 of its height, then `sculpt_relax(method="laplacian")`

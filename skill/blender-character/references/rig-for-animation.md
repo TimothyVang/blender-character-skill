@@ -476,3 +476,11 @@ reproduce the sculpt and switch on and off).
   (`add_stacked_corrective_key`), and `*Left -> *Right` mirroring (`mirror_shape_key_from_mix`).
 - Rigify's own Action and Clear buttons beside each snap button bake a snap across a frame range; not scripted
   here.
+- **Bulky monster heads, 60 fps appendages, stretchy saliva, serpentine swimming, and procedural roar/idle life:**
+  covered in `creature-paleoart-route.md` section 8 (`[DN 00:23–05:10, MD 00:00–00:56, VG 00:27–00:46]`): hull-proximity
+  child support bones (`add_volume_support_bones`) so `Automatic Weights` binds bulbous domes without manual painting,
+  short 3–4 bone `IK` chains (`add_stretchy_tongue_and_flap_ik`) replacing unstable 60 fps spring add-ons, `2×2×2`
+  jaw-hooked saliva lattices with dual phase-offset breath `Noise` + throat spit emitters (`build_hooked_saliva_rig`),
+  single-lead serpentine path-trailing (`serpentine_leviathan_rig` + `bake_serpentine_follow_leader`), axilla/stifle
+  fascia skin-slide bridges (`add_fascia_web_and_zone_groom`), and two-tier `Scale 50` idle / `Scale 5` windowed roar
+  F-curve `Noise` + frame-offset decaying neck shakes + saccadic eye leads (`layer_creature_life_and_shake`).

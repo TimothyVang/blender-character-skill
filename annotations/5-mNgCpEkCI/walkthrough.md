@@ -1,0 +1,23 @@
+# Grant Abbitt — "Master Blender Sculpting: Every Brush Explained" (`5-mNgCpEkCI`) visual study walkthrough
+
+Source studied (all 82 study sheets across all 51 chapters watched):
+- **Video (43 min 40 s, Blender 4.3.1):** [Master Blender Sculpting: Every Brush Explained](https://www.youtube.com/watch?v=5-mNgCpEkCI) (`[GA mm:ss]`)
+- **Artist:** Grant Abbitt ([Gabbitt](https://www.youtube.com/channel/UCZFUrFoqvqlN8seaAeEwjlw))
+
+## Visual summary of the 51-chapter Blender 4.3.1 Brush Asset Shelf walkthrough
+
+1. **Setup & resolution management (`[GA 00:25–04:45, 20:44–21:34]`):**
+   - Replaces the 8-vertex default Cube with an `Icosphere` (`Subdivisions 6`, `Radius 1 m`, `20,480` faces) and expands the Blender 4.3 **Brush Asset Shelf** (`All | General | Add & Subtract | Paint | Simulation`).
+   - Contrasts **Voxel Remesh** (`R` preview grid, `Ctrl+R`, `0.1 m -> 2,046` faces vs finer `279k–485k` faces, `Preserve Volume` on `[GA 02:22–03:55]`) against **Dyntopo** (`Detail Size ~3 px`): additive brushes (`Draw`, `Clay Strips`) and `Snake Hook` subdivide under Dyntopo, whereas move brushes (`Grab`) only stretch existing triangles (`[GA 20:44–22:14]`).
+2. **Additive, clay, and crease differentiation (`[GA 01:44–14:35]`):**
+   - `Draw` (`50 px`, `0.500`), `Blob` (`0.500`, `Magnify 0.500`, `Ctrl` dimple), `Clay Strips` (`0.500`, `Normal Radius 1.200`, `Tip Roundness 0.150`), `Clay Thumb` (`0.500`, `Hardness 0.500`) vs `Nudge` (`0.669`, `Normal Radius 0.300`), `Inflate/Deflate` (`0.500`), and `Layer` (`Strength 1.000`, `Height 0.05 -> 0.0186 m` to avoid curved-surface striations).
+   - Splits incisions into **`Crease Polish`** (`Strength 0.250`, `Pinch 0.500` — soft rounded boundary), **`Crease Sharp`** (`Strength 0.600`, `Pinch 0.800` — deep narrow pinched cut), and **`Draw Sharp`** (`Strength 0.500`, zero pinch — crisp V-trough or `Ctrl` raised gill ridges `[GA 08:27–11:19]`).
+3. **Planar & hard-surface brushes (`[GA 14:44–19:50]`):**
+   - `Fill/Deepen` (`0.700`, `Invert to Scrape` — raises valleys only), `Flatten/Contrast` (`0.500`, `Normal Radius 0.750` — averages both peaks and valleys to plane), `Plateau` (`0.600`, `Hardness 0.500` — raised flat-topped mesa), `Scrape Multiplane` (`0.700`, `Dynamic Mode` on — planes opposing dihedral slopes along a crease without `Smooth` washing out the valley), `Scrape/Fill` (`0.700` — shaves peaks into battered facets), and `Trim` (`0.700`, `Hardness 0.600` — cuts flat bevel planes directly into the volume).
+4. **Move, silhouette, edge-relax, Pose, Face Sets & open-rim Boundary (`[GA 20:02–32:23]`):**
+   - `Grab` (`0.400`) vs `Elastic Grab` (`0.500`, `Tri-Scale Grab`, `Volume Preservation 0.4`) vs **`Grab 2D`** (`0.400`, orthographic full-depth slab drag) vs **`Grab Silhouette`** (`0.400`, grazing-normal outline-only pull `[GA 24:15–25:04]`); `Snake Hook` (`1.000`, `Rake 1.0`) vs `Elastic Snake Hook` vs `Pull` (`0.400`, `Rake 0`).
+   - `Pinch/Magnify` (`0.500`, erased by `Ctrl+R` Voxel Remesh so repinch after remeshing) paired with **`Relax Pinch`** (`1.000`, `Deformation: Pinch`) and **`Relax Slide`** (`1.000`, `Deformation: Drag`) which tidy triangle spacing along sharp ridges without `Smooth` rounding the crest (`Shift` does not swap them to `Smooth` `[GA 27:06–28:33]`).
+   - `Pose` (`0.500`, `Pose IK Segments 1 -> 2`, or `Face Set Paint` + `Rotation Origins = Face Sets` `[GA 29:19–30:18]`); `Boundary` (`0.500`, `Bend | Expand | Inflate | Grab | Twist | Smooth` — inert on closed spheres, requires open cylinder rims `[GA 30:22–31:34]`).
+5. **Cloth simulation & Multires open-cuff boundary brushes (`[GA 32:35–43:40]`):**
+   - Surveys `Mask` (`[GA 32:35]`), `Drag Cloth` (`0.600`, trailing feather creases), `Expand/Contract Cloth` (`0.600`), `Grab Cloth` (`1.000`, `Limit 5.0` tension fan) vs `Grab Planar Cloth` (`0.500`, `Force Falloff: Plane` longitudinal sleeve folds) vs `Grab Random Cloth`, `Inflate Cloth` (`0.300`, `25,820` coarse faces -> bold striped folds vs `349,254` fine faces -> smooth ballooning), `Bend/Twist Cloth` & `Stretch/Move Cloth` (`Deformation Target: Cloth Simulation`), `Pinch Folds Cloth` (`Pinch Perpendicular` seam ridge) vs `Pinch Point Cloth` (`0.300` star gather), and `Push Cloth` (`0.849` brief pucker + `Blob` upholstery button).
+   - Demonstrates that **open-ended cloth tubes cannot use Voxel Remesh** without ruining open rims (`[GA 41:41]`); instead, add **`Multiresolution` (`Level 5`, `327,680` faces `[GA 42:07]`)** and sculpt open cuffs/hems with **`Bend Boundary Cloth`** (flared horizontal ripples) and **`Twist Boundary Cloth`** (`202 px`, `0.500`, diagonal spiral cuff folds `[GA 42:33–43:36]`).

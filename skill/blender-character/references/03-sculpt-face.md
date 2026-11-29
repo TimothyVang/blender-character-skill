@@ -4,6 +4,10 @@ Course source: chapter 04 "Sculpting the Face of Your Character", 01:36:09 to 02
 (The course records in Blender 5.0.1; code-block verification is noted on each block.)
 For a posed, render-only character built from spheres, see `speed-sculpt.md`. It does the face in the order
 sphere, face plane, sockets, nose, ears, mouth, then eyeballs, then lids [YS 00:00 to 00:09].
+For Blender 4.3+ specialized sculpt brushes (`Grab Silhouette` for adjusting outer outlines without dragging front
+features, `Grab 2D` for full-depth ear/jaw slab moves, `Scrape Multiplane` for planing both sides of a crease without
+`Smooth` washing out the line, and `Relax Pinch` / `Relax Slide` after `Pinch`—plus re-pinching after `Voxel Remesh`
+`[GA 23:35–28:33]`), see `sculpt-brushes-guide.md`.
 
 ## Goal
 

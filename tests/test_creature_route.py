@@ -27,7 +27,7 @@ def test_creature_route_python_blocks_parse_and_match_checker():
     text = ROUTE_MD.read_text(encoding="utf-8")
     assert not PRIVATE_RE.search(text)
     blocks = re.findall(r"```python\n(.*?)```", text, re.S)
-    assert len(blocks) == 7
+    assert len(blocks) == 12
     for block in blocks:
         ast.parse(block)
 
@@ -41,15 +41,25 @@ def test_creature_route_python_blocks_parse_and_match_checker():
         "def theropod_creature_rig(",
         "def attach_creature_fuzz(",
         "def spline_ik_tentacle_rig(",
+        "def add_volume_support_bones(",
+        "def add_stretchy_tongue_and_flap_ik(",
+        "def build_hooked_saliva_rig(",
+        "def serpentine_leviathan_rig(",
+        "def bake_serpentine_follow_leader(",
+        "def add_fascia_web_and_zone_groom(",
+        "def layer_creature_life_and_shake(",
     ):
         assert any(needle in b for b in blocks), f"missing {needle} in {ROUTE_MD.name}"
 
 
-def test_creature_video_annotations_cover_all_three_videos():
+def test_creature_video_annotations_cover_all_six_videos():
     expected_clip_counts = {
         "GHAV51igy9c": 30,
         "W6IeDnLGFOo": 39,
         "JFP8bHHUUo4": 18,
+        "dumnJ78SicI": 6,
+        "VRjQHAowu6o": 8,
+        "7dKxq7KWQAs": 26,
     }
     for vid, expected_clips in expected_clip_counts.items():
         ann_dir = ROOT / "annotations" / vid

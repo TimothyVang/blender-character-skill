@@ -243,6 +243,31 @@ Painter 7.1.0 for 4-tile UDIM painting `[AD1S 00:07]`, `[AD3 00:06, 01:55]`. Bui
 - **One control per biological synergy.** Tail sweep (`Tail_Ctrl_0`), digit curl (`Y Scale` on `*_Ctrl`), pupil
   dilation (`Eye_Contract` / `Eye_Expand`), and collection visibility (`Big_Ctrl`) are collapsed onto single controls.
 
+
+## Grant Abbitt (`5-mNgCpEkCI`): Blender 4.3.1 Brush Asset Shelf, Multires open cuffs & cloth fold presets
+
+**Set-up.** Blender 4.3.1, Sculpting workspace with the expanded four-row **Brush Asset Shelf** (`All | General | Add &
+Subtract | Paint | Simulation`), brush names visible, Statistics overlay toggled on when checking remesh density (`2,046`
+coarse vs `279k–485k` fine faces `[GA 00:51, 02:49, 03:16]`). Starts on an `Icosphere` (`Subdivisions 6`, `20,480` faces)
+for solid clay and an uncapped loop-cut `Cylinder` + `Multires` (`Level 5`, `327,680` faces) for open-boundary cloth
+`[GA 41:41–42:07]`.
+
+| What Grant uses on screen | Settings read on screen | Agent equivalent (`sculpt-brushes-guide.md`) |
+|---|---|---|
+| `Crease Polish` / `Crease Sharp` / `Draw Sharp` | `0.250` (`Pinch 0.5`) / `0.600` (`Pinch 0.8`) / `0.500` (no pinch, `Ctrl` gill ribs) `[GA 08:27–10:50]` | `sculpt_strokes(brush="crease")` / `crease_and_bolster_folds` |
+| `Flatten` / `Scrape/Fill` / `Fill/Deepen` / `Plateau` / `Scrape Multiplane` | `0.500–0.700`; `Scrape Multiplane` `Dynamic Mode` on `[GA 14:44–18:16]` | `planar_scrape_fill`, `multiplane_scrape` |
+| `Grab` / `Elastic Grab` / `Grab 2D` / `Grab Silhouette` | `Grab` `0.400`; `Elastic` `0.500` (`Volume Preservation 0.4`); `Grab Silhouette` on `[GA 20:02–25:04]` | `sculpt_strokes(brush="grab")`, `ortho_slab_grab`, `silhouette_grab` |
+| `Pinch/Magnify` + `Relax Pinch` / `Relax Slide` | `Pinch` `0.500` (re-pinch after `Ctrl+R` remesh); `Relax` `1.000` (`Shift` does not smooth) `[GA 25:32–28:33]` | `tangential_slide_relax` |
+| `Face Set Paint` + `Pose` (`Rotation Origins = Face Sets`, `IK Segments 1->2`) | `Pose` `210 px`, `0.500`, `Pose Origin Offset 0.35`, `Smooth Iterations 4` `[GA 29:19–30:18]` | `assign_anatomical_face_sets`, `face_set_pose_bend` |
+| `Multires 5` + `Bend` / `Twist Boundary Cloth` & `Cloth` presets | `202 px`, `0.500`, `Cloth Simulation`, `Boundary Falloff: Constant`; `Inflate Cloth` `0.300` (`25.8k` vs `349k` faces) `[GA 36:05–43:36]` | `open_cuff_multires_setup`, `boundary_cuff_deform`, `cloth_tension_fan`, `cloth_pinch_seam`, `tufted_button_dimple` |
+
+## DemNikoArt, Meta Dumplings & VFX Grace (`7dKxq7KWQAs`, `dumnJ78SicI`, `VRjQHAowu6o`): monster rigs, saliva, swimming & mammal CFX
+
+| Source & setup | Key visual screen setups | Agent equivalent (`creature-paleoart-route.md` §8) |
+|---|---|---|
+| **DemNikoArt** (`Blender 4.5.3 LTS`, 60 fps, `163k` verts `[DN]`) | `6 -> 21` head bones (`Display As: Stick`) with hull-support children for `Automatic Weights` `[DN 00:39–01:03]`; 4-bone S-buckling `Tongue` IK + 2-bone cheek-flap IK replacing 60 fps `Wiggle 2` `[DN 01:15–02:12]`; `2×2×2` jaw-hooked saliva `Lattice` + phase-offset `Noise` (`Scale 4.0 / 4.745`, `Offset 0 / -24.473`, `Start 294, End 373, Out 20`) + hidden `Spit emitter` `[DN 02:31–03:25]`; `Scale 50, Strength 0.05` idle Quaternion `Noise` + `Scale 5` roar `Noise.001` + 8-frame-offset neck shake + saccadic eye leads + `light_eyes_*` `Light Linking` `[DN 04:05–05:10]` | `add_volume_support_bones`, `add_stretchy_tongue_and_flap_ik`, `build_hooked_saliva_rig`, `layer_creature_life_and_shake` |
+| **Meta Dumplings** (`Blender 4.5.3`, 60 fps, silent `[MD]`) | `LEVI` armature + `15+` separate `Lev*` armor/fin/spine sub-meshes; single head control `Bone` (`Follow Path` muted during freehand `Front Orthographic` `G` Grab up to `2.93 m`) with full-body trajectory trailing and banking pectoral flippers `[MD 00:00–00:56]` | `serpentine_leviathan_rig`, `bake_serpentine_follow_leader`, `bind_rigid_osteoderms` |
+| **VFX Grace** (music-only wolf breakdown `[VG]`) | Anatomical Sculpt `Face Sets` + `Grab` `0.400` (`Grab Silhouette`) `[VG 00:38]`; `Multires` Level `5` wet nose papillae `[VG 00:40]`; internal `Stretch To` muscles + axilla/stifle fascia skin-slide bridges + 2D facial picker `[VG 00:27–00:45]`; Grease Pencil flow guides + multi-zone `Hair_Head_A..G` / `Hair_Neck_A..B` / `Hair_Leg_A..D` coats (`Deflect Emitter 0.1 m`) `[VG 00:19–00:47]` | `assign_anatomical_face_sets`, `add_fascia_web_and_zone_groom` |
 ## What carries over to an agent
 
 - Brush *strengths* from the videos are used as given in `scripts/speed_sculpt.py`. Brush *radii* in px depend on

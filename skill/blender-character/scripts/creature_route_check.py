@@ -271,6 +271,131 @@ def check_general_monster_extensions(ns: dict, rig, checks: dict, counts: dict) 
     counts["rig_bones"] = len(rig.data.bones)
 
 
+
+def check_breakdown_leviathan_and_wolf_modules(ns: dict, rig, body_ob, checks: dict, counts: dict) -> None:
+    # 8.1 + 8.2 Bulky head support bones + stretchy/S-buckling Tongue IK & lateral CheekFlap IK [DN]
+    supp = ns["add_volume_support_bones"](rig, main_chain=["Neck_0", "Head"], radial_offsets=[(0.28, 0.18), (0.0, 0.32), (0.0, -0.22)])
+    oral = ns["add_stretchy_tongue_and_flap_ik"](rig, head_bone="Head", jaw_bone="Jaw")
+    pb = rig.pose.bones
+    pb["Tongue_IK"].location = (0.0, -0.25, 0.0)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    ext_tip_y = (rig.evaluated_get(dg).matrix_world @ rig.evaluated_get(dg).pose.bones["Tongue_3"].tail).y
+    pb["Tongue_IK"].location = (0.0, 0.28, 0.06)
+    pb["CheekFlap_IK_L"].location = (0.14, 0.0, 0.0)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    re_rig = rig.evaluated_get(dg)
+    ret_tip_y = (re_rig.matrix_world @ re_rig.pose.bones["Tongue_3"].tail).y
+    mid_buckle_z = abs(re_rig.pose.bones["Tongue_1"].tail.z - re_rig.pose.bones["Tongue_2"].tail.z)
+    flap_x = (re_rig.matrix_world @ re_rig.pose.bones["CheekFlap_1_L"].tail).x
+    checks["support_bones_and_oral_ik"] = (
+        len(supp) == 8
+        and rig.data.display_type == "STICK"
+        and ext_tip_y < ret_tip_y - 0.25
+        and mid_buckle_z > 0.01
+        and flap_x > 0.38
+    )
+    counts["support_bones_added"] = len(supp)
+
+    # 8.3 Hooked 2x2x2 saliva Lattice + 2D breath Noise shape keys + hidden Spit emitter [DN]
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.015, depth=0.22, location=(0.0, -4.15, 3.38))
+    saliva = bpy.context.active_object
+    saliva.name = "Monster_Saliva"
+    sal_rig = ns["build_hooked_saliva_rig"](rig, saliva, upper_bone="Head", lower_bone="Jaw", roar_range=(20, 45), add_spit_emitter=True)
+    bpy.context.scene.frame_set(1)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev_sal0 = saliva.evaluated_get(dg).to_mesh()
+    h0 = max(v.co.z for v in ev_sal0.vertices) - min(v.co.z for v in ev_sal0.vertices)
+    saliva.evaluated_get(dg).to_mesh_clear()
+
+    pb["Jaw"].rotation_mode = "XYZ"
+    pb["Jaw"].rotation_euler = (0.55, 0.0, 0.0)
+    if (rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones["Jaw"].tail.z) > 3.25:
+        pb["Jaw"].rotation_euler = (-0.55, 0.0, 0.0)
+    bpy.context.scene.frame_set(30)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev_sal1 = saliva.evaluated_get(dg).to_mesh()
+    h1 = max((saliva.matrix_world @ v.co).z for v in ev_sal1.vertices) - min((saliva.matrix_world @ v.co).z for v in ev_sal1.vertices)
+    y_bow_span = abs(float(np.mean([v.co.y for v in ev_sal1.vertices])))
+    saliva.evaluated_get(dg).to_mesh_clear()
+    pb["Jaw"].rotation_euler = (0.0, 0.0, 0.0)
+    checks["hooked_saliva_stretch_and_spit"] = (
+        h1 > h0 + 0.08
+        and y_bow_span > 1e-4
+        and sal_rig["spit_emitter"] is not None
+        and sal_rig["spit_emitter"].show_instancer_for_render is False
+    )
+
+    # 8.4 Leviathan serpentine follow-the-leader + banking pectoral fins [MD]
+    levi = ns["serpentine_leviathan_rig"](
+        name="LEVI",
+        n_segments=8,
+        seg_len=0.45,
+        path_points=[(0.0, 0.0, 0.0), (-1.5, -1.5, 0.6), (1.5, -3.0, -0.5), (0.0, -4.8, 0.2)],
+    )
+    levi_ob = levi["rig"]
+    for fr, loc in ((1, (0.0, 0.0, 0.0)), (10, (-1.8, -1.6, 0.5)), (20, (1.6, -3.2, -0.4))):
+        bpy.context.scene.frame_set(fr)
+        levi_ob.pose.bones["Bone"].location = loc
+        levi_ob.pose.bones["Bone"].keyframe_insert("location", frame=fr)
+    baked_segs = ns["bake_serpentine_follow_leader"](levi_ob, frame_start=1, frame_end=20, seg_len=0.45)
+    bpy.context.scene.frame_set(20)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev_levi = levi_ob.evaluated_get(dg)
+    seg_spread_x = max(ev_levi.pose.bones[s].head.x for s in levi["segments"]) - min(ev_levi.pose.bones[s].head.x for s in levi["segments"])
+    fin_bank = abs(ev_levi.pose.bones["PecFin_L"].rotation_euler.y)
+    checks["leviathan_serpentine_follow_leader"] = (
+        baked_segs == 8
+        and levi_ob.pose.bones["Bone"].constraints["Follow Path"].mute is True
+        and seg_spread_x > 0.60
+        and fin_bank > 0.01
+    )
+
+    # 8.5 Quadruped fascia bridges + multi-zone Hair Curves coat [VG]
+    vg_res = ns["add_fascia_web_and_zone_groom"](
+        body_ob,
+        rig,
+        fascia_specs=[("Fascia_Axilla_L", "FrontLeg_L_Seg_0", 0.5, "Spine_1"), ("Fascia_Stifle_L", "Femur_L", 0.6, "Spine_0")],
+        coat_zones=[
+            ("Hair_Head_A", lambda p: p.y < -3.2 and p.z > 3.3, 0.04, 0.0012, 0.35),
+            ("Hair_Neck_Ruff", lambda p: -3.2 <= p.y < -1.2 and p.z > 3.1, 0.16, 0.0018, 0.20),
+            ("Hair_Body_Coat", lambda p: -1.2 <= p.y <= 3.0 and p.z > 3.0, 0.09, 0.0015, 0.55),
+        ],
+    )
+    checks["wolf_fascia_and_multizone_groom"] = (
+        len(vg_res["fascia_bridges"]) == 2
+        and set(vg_res["groom_zones"].keys()) == {"Hair_Head_A", "Hair_Neck_Ruff", "Hair_Body_Coat"}
+        and all(len(ob.data.curves) > 5 for ob in vg_res["groom_zones"].values())
+    )
+
+    # 8.6 Two-tier idle/roar F-Curve Noise + frame-offset neck shake + saccadic eye leads + Light Linking [DN]
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.05, location=(0.42, -4.05, 3.72))
+    eye_ob = bpy.context.active_object
+    eye_ob.name = "alien_eye_L"
+    anim_res = ns["layer_creature_life_and_shake"](
+        rig,
+        neck_chain=["Spine_2", "Neck_0", "Head"],
+        jaw_bone="Jaw",
+        ik_targets=["Tongue_IK", "CheekFlap_IK_L"],
+        eye_ob=eye_ob,
+        roar_range=(20, 45),
+        shake_start=55,
+        shake_frames=40,
+        frame_lag=6,
+        gaze_beats=[(18, 0.35), (48, -0.30)],
+        eye_lead_frames=4,
+    )
+    bpy.context.scene.frame_set(14)
+    eye_yaw_after_lead = eye_ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).rotation_euler.z
+    checks["layered_noise_shake_and_eye_lead"] = (
+        anim_res["noise_modifiers"] >= 24
+        and anim_res["eye_light"] is not None
+        and anim_res["eye_light"].light_linking.receiver_collection is not None
+        and abs(eye_yaw_after_lead - 0.35) < 0.02
+    )
+
 def main() -> None:
     out_dir = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ".").resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -286,6 +411,11 @@ def main() -> None:
         "def theropod_creature_rig(",
         "def attach_creature_fuzz(",
         "def spline_ik_tentacle_rig(",
+        "def add_volume_support_bones(",
+        "def build_hooked_saliva_rig(",
+        "def serpentine_leviathan_rig(",
+        "def add_fascia_web_and_zone_groom(",
+        "def layer_creature_life_and_shake(",
     ):
         exec(compile(block_with(needle), f"{MD.name}:{needle}", "exec"), ns)
 
@@ -296,7 +426,7 @@ def main() -> None:
     check_eye_udims_and_fuzz(ns, body_ob, checks, counts)
     rig = check_theropod_rig(ns, checks, counts)
     check_general_monster_extensions(ns, rig, checks, counts)
-
+    check_breakdown_leviathan_and_wolf_modules(ns, rig, body_ob, checks, counts)
     report = {"checks": checks, "all_passed": all(checks.values()), "counts": counts}
     (out_dir / "creature_route_check.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("CREATURE_ROUTE_CHECK", json.dumps(report))

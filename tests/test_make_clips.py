@@ -107,6 +107,11 @@ def test_stage_tags_for_creature_timelapse():
         "UV mapping": "07-uv",
         "Texturing": "09-shading-texturing",
         "Rigging": "10-rigging-posing",
+        "Rigging the appendages": "10-rigging-posing",
+        "The saliva": "rig-for-animation",
+        "The animation": "rig-for-animation",
+        "Boundary Cloth Sculpt brushes": "05-clothes-accessories",
+        "Remesh - Adding detail to your mesh": "03-sculpt-face",
         "Fuzz": "08-hair",
     }
     assert {t: mc.stage_for(t) for t in expect} == expect

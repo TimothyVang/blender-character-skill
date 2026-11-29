@@ -45,6 +45,12 @@ The course draws nothing as curves in this chapter and adds no `Shrinkwrap` modi
 the body with the Grab and Inflate brushes. `Shrinkwrap` and `push_out` below replace that hand fitting because
 they give a measured gap. Paste this block once per session with `exec_python`; later steps call its functions.
 
+**Open garment rims (`Sleeve`, `Skirt`, `Collar`) vs Voxel Remesh `[GA 30:22, 41:41–43:36]`:** never run `sculpt_remesh`
+(`Voxel Remesh`) on an open-ended cloth tube—it errors or destroys the open border loops needed by `Boundary` and cuff
+brushes. Subdivide open shells with `Multiresolution` (`open_cuff_multires_setup`) and shape flared/twisted cuffs,
+radial pull fans, pinched seams, and upholstered buttons with `boundary_cuff_deform`, `cloth_tension_fan`,
+`cloth_pinch_seam`, and `tufted_button_dimple` in `sculpt-brushes-guide.md`.
+
 ```python
 # verified in 4.5.16 background
 import bpy, bmesh, math, numpy as np

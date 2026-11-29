@@ -25,6 +25,8 @@ in each view that has a reference picture.
   the reference as its anatomy guide [02:29:40].
 - Helpers `surface_point`, `flatten`, `mask_where` from 03-sculpt-face.md. The brush mapping table there applies
   here unchanged (`Grab` 0.400, `Crease Polish` 0.250, `Scrape/Fill` 0.700, `Clay Strips` 0.500, `Draw` 0.500).
+  For partitioning limbs/torso into `.sculpt_face_set` zones before hinged `Pose` bends (`[GA 29:19–30:18, VG 00:38]`),
+  `Grab Silhouette`, and ridge-safe `tangential_slide_relax`, see `sculpt-brushes-guide.md`.
 
 ## Form rules the course states
 

@@ -21,6 +21,11 @@ references, and no strand passes through the head.
      character: a swept-back main mass, a loose strand at each side of the face, and a ponytail [13:41:51].
   2. What is the flow and direction of each part: where it starts, which way it runs, where it turns or gathers?
 
+- **Furry mammals and creatures (`[VG 00:19–00:25, 00:41–00:47]`):** never groom a whole animal with one uniform hair
+  system. Sketch cross-contour fur-flow guides first, split the coat into named anatomical zones (`Hair_Head_*`,
+  `Hair_Neck_*` ruff cape, `Hair_Body_*`, `Hair_Leg_*` shin + feathering, tail) with positive normal root elevation
+  (`Deflect Emitter`, `0.1 m` clearance) so combed guides never sink into the skin; see `add_fascia_web_and_zone_groom`
+  in `creature-paleoart-route.md` section 8.5.
 ## How the system works
 
 - A **scalp** is a mesh the hair grows from. It needs a UV map. One scalp per region, kept in a collection the
